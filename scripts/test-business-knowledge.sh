@@ -18,6 +18,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 owner="$work/k/予約/business-knowledge.md"
 user="$work/k/入室/business-knowledge.md"
+named="$work/k/入場券/business-knowledge.md"
 
 fresh() { rm -rf "$work/k"; mkdir -p "$work/k"; cp -R "$fixtures"/. "$work/k/"; }
 accepts() { local name=$1; shift; python3 "$checker" "$@" >/dev/null 2>&1 && pass "$name" || fail "$name"; }
@@ -41,6 +42,8 @@ fresh; accepts "前提で持ち主を指す資料の正例" check "$user"
 fresh; accepts "前提のリンク先がある資料の組の正例" check-set "$owner" "$user"
 
 # 境界例
+fresh; accepts "名前付きの行い、決まりへの参照、短い比較表を通す" check "$named"
+fresh; edit "$named" 's/^どの決まりによるか：[^\n]*\n\n//m; s/^\| 条件 \|[^\n]*\n(?:\|[^\n]*\n)*\n//m'; accepts "文章だけの行いを通す" check "$named"
 fresh; edit "$owner" 's/^## 前提\n\n### 利用者\n\n[^\n]*\n/## 前提\n\nこの業務は前提を持たない。\n/m; s/利用者、一部屋一日一件/一部屋一日一件/'; accepts "中身の無い節を一文で残した資料を通す" check "$owner"
 fresh; accepts "状況を持たない資料のいつでもを通す" check "$user"
 fresh; edit "$owner" 's/^\| 予約している、取り消した \| 利用者 \| 予約する \|[^\n]*\n/| 予約している | 利用者 | 予約する | できない。何も変わらない | 予約している |\n| 取り消した | 利用者 | 予約する | できない。何も変わらない | 取り消した |\n/m'; accepts "状況を一つずつに分けた行も通す" check "$owner"
@@ -56,6 +59,12 @@ fresh; edit "$owner" 's/^## まだ決まっていないこと$/## ユビキタ�
 fresh; edit "$owner" 's/^## BDD$/# BDD の一覧\n\n## BDD/m'; rejects "二つ目の表題を拒否" "\`#\` の見出しが2個ある" check "$owner"
 fresh; edit "$owner" 's/^### 取り消す日$/### 本人だけが取り消す/m; s/、取り消す日//g'; rejects "制約と計算をまたぐ同じ名前を拒否" "同じ名前が制約の節にもある" check "$owner"
 fresh; edit "$owner" 's/^### 取り消した（Cancelled）$/### 予約している（Done）/m'; rejects "英名を外すと同じになる状況の名前を拒否" "同じ名前が状況の節にもある" check "$owner"
+
+# 反例: 名前付きの行い
+fresh; edit "$named" 's/^### 受付を締め切る時刻になる$/### 受付を始める時刻になる/m'; rejects "同じ名前の行いを拒否" "同じ名前の行いが二つある" check "$named"
+fresh; edit "$named" 's/^(どの決まりによるか：[^\n]*),?$/$1、故障した券/m'; rejects "未定義の決まりを指す行いを拒否" "行いが参照する決まりが前提、制約、状況、計算のどれにも無い: 故障した券" check "$named"
+fresh; edit "$named" 's/^どの決まりによるか：[^\n]*$/どの決まりによるか：/m'; rejects "空の決まりの参照を拒否" "どの決まりによるかに空の名前がある" check "$named"
+fresh; edit "$named" 's/^(## 行動・出来事と判断\n)/$1\nどの決まりによるか：公演の受付時間\n/m'; rejects "行いの見出しの外の参照を拒否" "どの決まりによるかが行いの見出しの下に無い" check "$named"
 
 # 反例: 判断の表
 fresh; edit "$owner" 's/\| いつ \| 誰が \| 何をすると \| 何が起きる \| どの決まりによるか \|/| いつ | 誰が | 何をすると | 根拠 |/'; rejects "見出し行の違う表を拒否" "ではない表がある" check "$owner"

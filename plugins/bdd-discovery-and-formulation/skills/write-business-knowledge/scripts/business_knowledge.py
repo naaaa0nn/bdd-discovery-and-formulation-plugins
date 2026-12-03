@@ -9,12 +9,14 @@
   コードブロックの外で、`#` の見出しは表題の一つだけで、`##` の見出しは「この業務の核、前提、制約、状況、計算、行動・出来事と判断、
   まだ決まっていないこと、BDD」の八つがこの順に一度ずつあり、ほかに無い。
   前提、制約、状況、計算の `###` の名前は、この四つの節を通して一意で、「、」を含まない。状況の名前は、末尾の「（<英名>）」を外したものとする。
+  行動・出来事と判断の `###` は行いの名前で、節の中で一意である。任意の「どの決まりによるか：」の行は行いの中に置き、
+  「、」で区切った各名前は前提、制約、状況、計算のいずれかの名前である。
   見出し行が「| いつ | 誰が | 何をすると | 何が起きる | どの決まりによるか |」の表は資料に高々一つで、行動・出来事と判断の節にあり、
-  その節にほかの表は無い。表の各行は五列である。いつの欄は「、」で区切った状況の名前で、状況の節に項目が無い資料だけ「いつでも」である。
+  その節でその他の表は行いの見出しの下に置く。五列の表の各行は五列である。いつの欄は「、」で区切った状況の名前で、状況の節に項目が無い資料だけ「いつでも」である。
   どの決まりによるかの欄を「、」で区切った各名前は前提、制約、状況、計算のどれかの名前である。
   何が起きるの欄が「できない。」で始まる行（できない行）には、制約、前提、状況の名前が一つ以上ある。ほかの行だけ、欄を「—」にしてよい。
   「### [BDD-」で始まる見出しは BDD の節の下にだけあり、BDD の節の `###` はすべて「### [BDD-<3桁以上の数字>] <業務結果>」の形で、番号は資料の中で一意である。
-  gherkin ブロックの「When:」で始まる行は一つだけである。
+  gherkin ブロックの「When:」で始まる行は高々一つである。
   gherkin ブロックの「NOTE: Rule: <名前>」の名前は、制約、前提、状況の名前のどれかである。NOTE の無い BDD が拒否かどうかは決まらないので判定しない。
   決定表: 制約か計算の項目の下で、見出し行の最後の列が「答え」の表を決定表とする。計算の一項目に決定表は高々一つである。各行は見出しと同じ列数で、空の欄が無い。
   条件の列ごとに、その列に現れる「どれでも」以外の値を取りうる値とし、取りうる値の組み合わせのどれにも、当てはまる行（同じ値か「どれでも」）がちょうど一つある。
@@ -33,16 +35,15 @@
 失敗時の診断: {"path", "detail", "howto"} のJSONを1行ずつ標準出力へ。未確認は {"unverified", "detail"} で出し、最後に
   check は {"status", "subject", "problems"}、check-set は {"status", "documents", "problems", "unverified"} を一行出す。
   違反があれば終了code 1、未確認だけなら 0。引数の形が違うかファイルを読めなければ {"error"} と終了code 2。
-正例: repository の scripts/fixtures/business-knowledge/ の資料の組（入室の前提が予約の資料を指す）。
-反例: scripts/test-business-knowledge.sh の、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
+正例: repository の scripts/fixtures/business-knowledge/ の資料の組（入室の前提が予約の資料を指す）、名前付きの行いと短い比較表を持つ資料。
+反例: scripts/test-business-knowledge.sh の、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
   見出し行の違う表・二つ目の表・節の外の表、列数の違う行、無い状況、状況を持つ資料のいつでも、いつの欄の「—」、無い決まり、計算だけによるできない行、できない行の「—」、「、」を含む項目の名前、
   BDD の見出しの形・番号の重複・二つの When・節の外の BDD・BDD の節の BDD でない見出し、制約でも前提でも状況でもない Rule、二つの資料が定義する同じ制約、
   決定表の網羅の欠け・重なる行・空の欄・制約でも前提でもない起こらない・計算の二つ目の決定表、左辺の違う式・単位や丸めの無い式、
   状況と行いの組の欠け・分かれ目の無い同じ組の行・計算の答えでない分かれ目・分かれ目の答えの組の欠けと重なり、示し方の無い複数の理由、無い名前や循環する判定の前提、
   列挙に無い条件の値・列挙に無い答え・列挙の値の書き忘れによる網羅の欠け・同じ名前の列挙・置き場の違う列挙。
-意味評価として残す範囲: 列挙の値と、列挙を持たない決定表の条件の列の取りうる値が、入力のすべての場合を尽くしているか（列挙の無い列では書かれていない値は数えられない）、場合分けを文で書いた計算や制約が残っていないか、
-  式が業務の言葉で正しいか、単位と丸めと境界が正しいか、分かれ目が自由文の行の網羅、判定の前提の置き方が正しいか、その事実がその節にあるべきか、表が状況と行いの組み合わせを網羅しているか、挙げた決まりがその判断を本当に支えるか、拒否の BDD に NOTE があるか、
-  名前が業務の言葉か、英名の付け方、BDD が本文の判断を正しく例示するか、どの資料が決まりの持ち主であるべきか。
+意味評価として残す範囲: 本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
+  計算の式と境界が正しいか、列挙の無い列で入力の値が省かれていないか、図と本文が整合するか、BDD が本文を具体化し拒否の根拠を示すか。
 """
 
 from __future__ import annotations
@@ -57,6 +58,7 @@ from pathlib import Path
 SECTIONS = ["この業務の核", "前提", "制約", "状況", "計算", "行動・出来事と判断", "まだ決まっていないこと", "BDD"]
 ITEM_SECTIONS = ["前提", "制約", "状況", "計算"]
 TABLE_SECTION = "行動・出来事と判断"
+RULE_BASIS = "どの決まりによるか："
 TABLE_HEADERS = ["いつ", "誰が", "何をすると", "何が起きる", "どの決まりによるか"]
 REFUSED = "できない。"
 ALWAYS = "いつでも"
@@ -145,7 +147,9 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
     section = ""
     item_owner: dict[str, str] = {}
     item = ""
-    tables: list[tuple[str, int, list[tuple[int, str]]]] = []
+    tables: list[tuple[str, str, int, list[tuple[int, str]]]] = []
+    action_names: set[str] = set()
+    action_bases: list[tuple[int, str]] = []
     item_tables: list[tuple[str, str, int, list[tuple[int, str]]]] = []
     table: list[tuple[int, str]] = []
     bdd_numbers: dict[str, int] = {}
@@ -154,7 +158,7 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
 
     def close_table() -> None:
         if table:
-            tables.append((section, table[0][0], list(table)))
+            tables.append((section, item, table[0][0], list(table)))
             if section in ("制約", "計算") and item:
                 item_tables.append((section, item, table[0][0], list(table)))
             table.clear()
@@ -171,6 +175,11 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
             stripped = line.strip()
             if section == TABLE_SECTION and stripped.startswith(DECLARE):
                 document.declarations.append(stripped[len(DECLARE):].strip())
+            if section == TABLE_SECTION and stripped.startswith(RULE_BASIS):
+                if item:
+                    action_bases.append((number, stripped[len(RULE_BASIS):].strip()))
+                else:
+                    problems.append(Problem(f"{label}.line[{number}]", "どの決まりによるかが行いの見出しの下に無い", "参照する決まりは、その行いの見出しの下に置く"))
             if section == "計算" and item:
                 for mark in (FORMULA, "単位：", "丸め："):
                     if stripped.startswith(mark):
@@ -209,6 +218,11 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
                 problems.append(Problem(f"{label}.BDD-{bdd.group(1)}", f"BDD の番号が {bdd_numbers[bdd.group(1)]} 行目と重複している", "BDD の番号を資料の中で一意にする"))
             else:
                 bdd_numbers[bdd.group(1)] = number
+        if section == TABLE_SECTION:
+            if title in action_names:
+                problems.append(Problem(f"{label}.line[{number}]", f"同じ名前の行いが二つある: {title}", "一つの行いの条件と結果は、同じ見出しの下にまとめる"))
+            action_names.add(title)
+            item = title
         if section in ITEM_SECTIONS:
             name = ENGLISH_SUFFIX.sub("", title).strip() if section == "状況" else title
             if "、" in name:
@@ -225,6 +239,15 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
 
     check_items(label, document, item_tables, formulas, marks, problems)
     check_table(label, document, tables, problems)
+    bases = set().union(*document.items.values())
+    for number, reference in action_bases:
+        names = [name.strip() for name in reference.split("、")]
+        for name in names:
+            if not name:
+                problems.append(Problem(f"{label}.line[{number}]", "どの決まりによるかに空の名前がある", "参照する決まりの名前を「、」で区切って書く"))
+            elif name not in bases:
+                problems.append(Problem(f"{label}.line[{number}]", f"行いが参照する決まりが前提、制約、状況、計算のどれにも無い: {name}", "前提、制約、状況、計算の項目の名前をそのまま書く"))
+
     rejecting = set(document.items["制約"]) | set(document.items["前提"]) | set(document.items["状況"])
     for language, body in found:
         if language != "gherkin":
@@ -234,7 +257,7 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
         for line in body:
             rule = RULE.match(line)
             if rule and rule.group(1) not in rejecting:
-                problems.append(Problem(f"{label}.Rule.{rule.group(1)}", "NOTE: Rule の名前が、制約にも前提にも状況にも無い", "拒否の BDD の Rule には、表のその行のどの決まりによるかにある制約、前提、状況の名前をそのまま書く"))
+                problems.append(Problem(f"{label}.Rule.{rule.group(1)}", "NOTE: Rule の名前が、制約にも前提にも状況にも無い", "拒否の BDD の Rule には、その行いを拒む根拠となる制約、前提、状況の名前をそのまま書く"))
     return document
 
 
@@ -338,7 +361,7 @@ def check_items(label: str, document: Document, item_tables, formulas, marks, pr
                 stack.extend(graph.get(node, []))
 
 
-def check_table(label: str, document: Document, tables: list[tuple[str, int, list[tuple[int, str]]]], problems: list[Problem]) -> None:
+def check_table(label: str, document: Document, tables: list[tuple[str, str, int, list[tuple[int, str]]]], problems: list[Problem]) -> None:
     situations = set(document.items["状況"])
     bases = set().union(*(document.items[section] for section in ITEM_SECTIONS))
     rejecting = set(document.items["前提"]) | set(document.items["制約"]) | situations
@@ -346,11 +369,11 @@ def check_table(label: str, document: Document, tables: list[tuple[str, int, lis
     groups: dict[tuple[str, str, str], list[tuple[int, str]]] = {}
     actions: dict[tuple[str, str], int] = {}
     multi_reason = 0
-    for section, start, rows in tables:
+    for section, item, start, rows in tables:
         is_decision = cells(rows[0][1]) == TABLE_HEADERS
         if not is_decision:
-            if section == TABLE_SECTION:
-                problems.append(Problem(f"{label}.line[{start}]", f"{TABLE_SECTION}の節に、見出し行が『| {' | '.join(TABLE_HEADERS)} |』ではない表がある", "この節の表は、見出し行をこの五列にした一つだけにする"))
+            if section == TABLE_SECTION and not item:
+                problems.append(Problem(f"{label}.line[{start}]", f"行いの見出しの外に、見出し行が『| {' | '.join(TABLE_HEADERS)} |』ではない表がある", "条件を比べる表は、その行いの見出しの下に置く"))
             continue
         decision_tables += 1
         if section != TABLE_SECTION:
