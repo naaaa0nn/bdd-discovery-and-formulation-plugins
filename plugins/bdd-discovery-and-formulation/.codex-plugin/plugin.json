@@ -1,6 +1,6 @@
 {
   "name": "bdd-discovery-and-formulation",
-  "version": "12.2.0",
+  "version": "12.3.0",
   "description": "業務知識、コマンドデータモデル、クエリデータモデル、ユーザー目的達成BDDの四つの資料を、BDD付きで作り、深める公開入口を提供する",
   "author": {
     "name": "NaoyaNakamori"
