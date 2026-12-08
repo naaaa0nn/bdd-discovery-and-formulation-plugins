@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """業務知識の資料（business-knowledge）が、目印の形に合うかを検査する。
 
-基準資料: write-doc の business-knowledge 型の「検査が読む目印」と、この入口の references/judgment.md の
+基準資料: この入口の assets/templates/business-knowledge.md の「検査が読む目印」と、references/judgment.md の
   「業務をまたぐ決まりと名前は、一か所だけが持つ」。`###` の項目の名前と表のセルの名前は照合するが、本文の文言は読まない。
 入力: check は、判定する資料（保存した資料）のパス一本。check-set は、明示された業務知識のパスで、それぞれを check と同じく判定し、
   あわせて資料どうしを照合する。前提のリンクは、その資料のディレクトリから解決する。

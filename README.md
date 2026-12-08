@@ -22,11 +22,11 @@
 初回訪問者が商品を比較し、購入し、受取を確認するまでをユーザー目的達成BDDにして。
 ```
 
-資料の節構成と記法は、write-docの文書型（`business-knowledge`、`command-data-model`、`query-data-model`、`user-journey-bdd`）のtemplateが持つ。このrepositoryはtemplateを持たない。どの入口も、止まるか進むかは各入口の`SKILL.md`の「停止条件」の節に従う。RDB物理設計は別の`rdb-design` packageが受け持つ。
+資料の節構成と記法は、各入口の`assets/templates/`にあるテンプレート（`business-knowledge`、`command-data-model`、`query-data-model`、`user-journey-bdd`）が持ち、判断の違いを見せる見本は`assets/examples/`にある。文章の書き方と図の描き方は、write-docの書くときの規範と図解ガイドに従う。どの入口も、止まるか進むかは各入口の`SKILL.md`の「停止条件」の節に従う。RDB物理設計は別の`rdb-design` packageが受け持つ。
 
 ## インストール
 
-インストールするのは`bdd-discovery-and-formulation@bdd-discovery-and-formulation`です。各入口は問いを立てるのに`grill@grill`を、資料を保存するのに`write-doc@write-doc`を使うので、それらも必要です。下のコマンドには、それらも含めています。
+インストールするのは`bdd-discovery-and-formulation@bdd-discovery-and-formulation`です。各入口は問いを立てるのに`grill@grill`を、資料を書いて保存するのに`write-doc@write-doc`を使うので、それらも必要です。下のコマンドには、それらも含めています。
 
 ### Codex
 
