@@ -9,6 +9,8 @@
   コードブロックの外で、`#` の見出しは表題の一つだけで、`##` の見出しは「この業務の核、前提、制約、状況、計算、行動・出来事と判断、
   まだ決まっていないこと、BDD」の八つがこの順に一度ずつあり、ほかに無い。
   前提、制約、状況、計算の `###` の名前は、この四つの節を通して一意で、「、」を含まない。状況の名前は、末尾の「（<英名>）」を外したものとする。
+  制約の `###` はすべて「### [INV-<2桁以上の数字>] <制約の名前>」の形で、番号は資料の中で一意である。制約の名前は、番号と続く空白を外したものとする。
+  「### [INV-」で始まる見出しは制約の節の下にだけある。
   行動・出来事と判断の `###` は行いの名前で、節の中で一意である。任意の「どの決まりによるか：」の行は行いの中に置き、
   「、」で区切った各名前は前提、制約、状況、計算のいずれかの名前である。
   見出し行が「| いつ | 誰が | 何をすると | 何が起きる | どの決まりによるか |」の表は資料に高々一つで、行動・出来事と判断の節にあり、
@@ -36,13 +38,13 @@
   check は {"status", "subject", "problems"}、check-set は {"status", "documents", "problems", "unverified"} を一行出す。
   違反があれば終了code 1、未確認だけなら 0。引数の形が違うかファイルを読めなければ {"error"} と終了code 2。
 正例: repository の scripts/fixtures/business-knowledge/ の資料の組（入室の前提が予約の資料を指す）、名前付きの行いと短い比較表を持つ資料。
-反例: scripts/test-business-knowledge.sh の、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
+反例: scripts/test-business-knowledge.sh の、番号の無い制約・番号の重複・2桁未満の番号・制約の節の外の番号、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
   見出し行の違う表・二つ目の表・節の外の表、列数の違う行、無い状況、状況を持つ資料のいつでも、いつの欄の「—」、無い決まり、計算だけによるできない行、できない行の「—」、「、」を含む項目の名前、
   BDD の見出しの形・番号の重複・二つの When・節の外の BDD・BDD の節の BDD でない見出し、制約でも前提でも状況でもない Rule、二つの資料が定義する同じ制約、
   決定表の網羅の欠け・重なる行・空の欄・制約でも前提でもない起こらない・計算の二つ目の決定表、左辺の違う式・単位や丸めの無い式、
   状況と行いの組の欠け・分かれ目の無い同じ組の行・計算の答えでない分かれ目・分かれ目の答えの組の欠けと重なり、示し方の無い複数の理由、無い名前や循環する判定の前提、
   列挙に無い条件の値・列挙に無い答え・列挙の値の書き忘れによる網羅の欠け・同じ名前の列挙・置き場の違う列挙。
-意味評価として残す範囲: 本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
+意味評価として残す範囲: 番号を発行した後に振り直していないか（資料一本からは決まらない）。本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
   計算の式と境界が正しいか、列挙の無い列で入力の値が省かれていないか、図と本文が整合するか、BDD が本文を具体化し拒否の根拠を示すか。
 """
 
@@ -77,6 +79,8 @@ ENGLISH_SUFFIX = re.compile(r"（[^（）]*）$")
 SEPARATOR = re.compile(r"^\|?(\s*:?-+:?\s*\|)*\s*:?-+:?\s*\|?$")
 BDD_ANY = re.compile(r"^\[BDD-")
 BDD = re.compile(r"^\[BDD-(\d{3,})\]\s+\S")
+INV_ANY = re.compile(r"^\[INV-")
+INV = re.compile(r"^\[INV-(\d{2,})\]\s+(\S.*)$")
 RULE = re.compile(r"^\s*NOTE:\s*Rule:\s*(.+?)\s*$")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
@@ -153,6 +157,7 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
     item_tables: list[tuple[str, str, int, list[tuple[int, str]]]] = []
     table: list[tuple[int, str]] = []
     bdd_numbers: dict[str, int] = {}
+    inv_numbers: dict[str, int] = {}
     formulas: dict[str, list[tuple[int, str]]] = {}
     marks: dict[str, set[str]] = {}
 
@@ -218,6 +223,18 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
                 problems.append(Problem(f"{label}.BDD-{bdd.group(1)}", f"BDD の番号が {bdd_numbers[bdd.group(1)]} 行目と重複している", "BDD の番号を資料の中で一意にする"))
             else:
                 bdd_numbers[bdd.group(1)] = number
+        if INV_ANY.match(title) and section != "制約":
+            problems.append(Problem(f"{label}.line[{number}]", "守る結果の番号が制約の節の外にある", "守る結果の番号「[INV-<番号>]」は、制約の節の `###` にだけ付ける"))
+        if section == "制約":
+            inv = INV.match(title)
+            if not inv:
+                problems.append(Problem(f"{label}.line[{number}]", "制約の見出しが「### [INV-<2桁以上の数字>] <制約の名前>」の形ではない", "制約ごとに、資料の中で一意な守る結果の番号を付ける。発行した番号は振り直さない"))
+            else:
+                if inv.group(1) in inv_numbers:
+                    problems.append(Problem(f"{label}.INV-{inv.group(1)}", f"守る結果の番号が {inv_numbers[inv.group(1)]} 行目と重複している", "守る結果の番号を資料の中で一意にする。消した制約の番号も使い回さない"))
+                else:
+                    inv_numbers[inv.group(1)] = number
+                title = inv.group(2).strip()
         if section == TABLE_SECTION:
             if title in action_names:
                 problems.append(Problem(f"{label}.line[{number}]", f"同じ名前の行いが二つある: {title}", "一つの行いの条件と結果は、同じ見出しの下にまとめる"))
