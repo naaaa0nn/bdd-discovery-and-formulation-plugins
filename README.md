@@ -4,9 +4,9 @@
 
 ## 資料の種類ごとに入口が一つある
 
-公開入口は四つで、どれも資料の種類に対応する。新しく作るときも、既存の資料へ反例を当てて深めるときも、同じ入口を使う。違いは、入口がgrillで何を問うかだけである。
+公開入口は四つで、どれも資料の種類に対応する。新しく作るときも、既存の資料へ反例を当てて深めるときも、同じ入口を使う。違いは、入口がどの論点を立てるかだけである。答えで結論が変わる論点は、入口が利用者に直接問わず、選択肢と推奨を添えた未決として返す。
 
-`write-business-knowledge`は、業務の決まりを業務知識の資料にする。目的と守る結果を起点に、誰が何を起こせるか、その条件、成立した結果、拒否しても残る事実を行いごとに書く。BDDは、条件によって結果が変わる境界を具体例で示す。読み取りは書かない。業務をまたぐ決まりと名前は、その意味を決める業務の資料が持つ。
+`write-business-knowledge`は、業務の決まりを業務知識の資料にする。目的と守る結果を起点に、誰が何を起こせるか、その条件、成立した結果、拒否しても残る事実を行いごとに書く。BDDは、条件によって結果が変わる境界を具体例で示す。制約の一つずつに守る結果の番号（`INV-01`）を振り、下流の資料、モデル、テストがその番号で同じ結果を指せるようにする。モデルの反例を受け取ったときも、この入口で業務の場面に戻す。読み取りは書かない。業務をまたぐ決まりと名前は、その意味を決める業務の資料が持つ。
 
 `model-command-data`は、業務知識の「行動・出来事と判断」の結果とBDDを根拠に、作成・更新・削除で何を残すかを決め、BDDごとにテーブルのBeforeとAfterを具体的な行で示したコマンドデータモデルの資料にする。保存するのは起きた事実と、その時点で決めた値だけで、集計のような情報は持たない。Outboxで分けた技術処理もここに書く。
 
@@ -22,21 +22,17 @@
 初回訪問者が商品を比較し、購入し、受取を確認するまでをユーザー目的達成BDDにして。
 ```
 
-資料の節構成と記法は、各入口の`assets/templates/`にあるテンプレート（`business-knowledge`、`command-data-model`、`query-data-model`、`user-journey-bdd`）が持ち、判断の違いを見せる見本は`assets/examples/`にある。文章の書き方と図の描き方は、write-docの書くときの規範と図解ガイドに従う。どの入口も、止まるか進むかは各入口の`SKILL.md`の「停止条件」の節に従う。RDB物理設計は別の`rdb-design` packageが受け持つ。
+資料の節構成と記法は、各入口の`assets/templates/`にあるテンプレート（`business-knowledge`、`command-data-model`、`query-data-model`、`user-journey-bdd`）が持ち、判断の違いを見せる見本は`assets/examples/`にある。入口はテンプレートに従って資料を自分で書いて保存する。どの入口も、止まるか進むかは各入口の`SKILL.md`の「停止条件」の節に従う。RDB物理設計は、このpackageの範囲の外である。
 
 ## インストール
 
-インストールするのは`bdd-discovery-and-formulation@bdd-discovery-and-formulation`です。各入口は問いを立てるのに`grill@grill`を、資料を書いて保存するのに`write-doc@write-doc`を使うので、それらも必要です。下のコマンドには、それらも含めています。
+インストールするのは`bdd-discovery-and-formulation@bdd-discovery-and-formulation`です。ほかのpluginは要りません。
 
 ### Codex
 
 利用するCodexと同じ設定環境で実行してください。
 
 ```bash
-codex plugin marketplace add nakamori-naoya/grill-plugins
-codex plugin add grill@grill
-codex plugin marketplace add nakamori-naoya/write-doc-plugins
-codex plugin add write-doc@write-doc
 codex plugin marketplace add nakamori-naoya/bdd-discovery-and-formulation-plugins
 codex plugin add bdd-discovery-and-formulation@bdd-discovery-and-formulation
 codex plugin list
@@ -50,10 +46,6 @@ codex plugin list
 
 ```bash
 CLAUDE_PLUGIN_SCOPE=user
-claude plugin marketplace add nakamori-naoya/grill-plugins --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin install grill@grill --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin marketplace add nakamori-naoya/write-doc-plugins --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin install write-doc@write-doc --scope "$CLAUDE_PLUGIN_SCOPE"
 claude plugin marketplace add nakamori-naoya/bdd-discovery-and-formulation-plugins --scope "$CLAUDE_PLUGIN_SCOPE"
 claude plugin install bdd-discovery-and-formulation@bdd-discovery-and-formulation --scope "$CLAUDE_PLUGIN_SCOPE"
 claude plugin list

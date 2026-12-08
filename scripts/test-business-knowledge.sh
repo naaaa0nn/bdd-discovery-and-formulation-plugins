@@ -60,6 +60,13 @@ fresh; edit "$owner" 's/^## BDD$/# BDD の一覧\n\n## BDD/m'; rejects "二つ�
 fresh; edit "$owner" 's/^### 取り消す日$/### 本人だけが取り消す/m; s/、取り消す日//g'; rejects "制約と計算をまたぐ同じ名前を拒否" "同じ名前が制約の節にもある" check "$owner"
 fresh; edit "$owner" 's/^### 取り消した（Cancelled）$/### 予約している（Done）/m'; rejects "英名を外すと同じになる状況の名前を拒否" "同じ名前が状況の節にもある" check "$owner"
 
+# 反例: 守る結果の番号
+fresh; edit "$owner" 's/^### \[INV-02\] 本人だけが取り消す$/### 本人だけが取り消す/m'; rejects "番号の無い制約を拒否" "制約の見出しが" check "$owner"
+fresh; edit "$owner" 's/^### \[INV-02\] /### [INV-01] /m'; rejects "守る結果の番号の重複を拒否" "守る結果の番号が" check "$owner"
+fresh; edit "$owner" 's/^### \[INV-02\] /### [INV-2] /m'; rejects "2桁未満の守る結果の番号を拒否" "2桁以上の数字" check "$owner"
+fresh; edit "$owner" 's/^### 取り消す日$/### [INV-09] 取り消す日/m'; rejects "制約の節の外の守る結果の番号を拒否" "制約の節の外にある" check "$owner"
+fresh; edit "$owner" 's/^### \[INV-03\] /### [INV-07] /m'; accepts "飛び番の守る結果の番号を通す" check "$owner"
+
 # 反例: 名前付きの行い
 fresh; edit "$named" 's/^### 受付を締め切る時刻になる$/### 受付を始める時刻になる/m'; rejects "同じ名前の行いを拒否" "同じ名前の行いが二つある" check "$named"
 fresh; edit "$named" 's/^(どの決まりによるか：[^\n]*),?$/$1、故障した券/m'; rejects "未定義の決まりを指す行いを拒否" "行いが参照する決まりが前提、制約、状況、計算のどれにも無い: 故障した券" check "$named"
@@ -116,7 +123,7 @@ fresh; edit "$owner" 's/^\| 無い \| 空いている \|/| 無い | 空き |/m';
 fresh; edit "$user" 's/^(列挙：入る利用者 = [^\n]*)$/$1 | 代理人/m'; rejects "書き忘れた列挙の値による網羅の欠けを拒否" "入る利用者=代理人" check "$user"
 fresh; edit "$owner" 's/^(列挙：取り消しの時期 = [^\n]*)$/$1 | 当日/m'; rejects "列挙の値の分かれ目の欠けを拒否" "取り消しの時期=当日" check "$owner"
 fresh; edit "$owner" 's/^列挙：取り消す人 = /列挙：部屋の空き = /m'; rejects "同じ名前の列挙を拒否" "同じ名前の列挙が二つある" check "$owner"
-fresh; edit "$owner" 's/^(一部屋一日一件\n\n[^\n]*\n)/$1\n列挙：会議室 = 大 | 小\n/m; s/^(### 一部屋一日一件\n\n[^\n]*\n)/$1\n列挙：会議室 = 大 | 小\n/m'; rejects "制約の中の列挙を拒否" "列挙が計算の項目の中にも状況の節にも無い" check "$owner"
+fresh; edit "$owner" 's/^(一部屋一日一件\n\n[^\n]*\n)/$1\n列挙：会議室 = 大 | 小\n/m; s/^(### \[INV-01\] 一部屋一日一件\n\n[^\n]*\n)/$1\n列挙：会議室 = 大 | 小\n/m'; rejects "制約の中の列挙を拒否" "列挙が計算の項目の中にも状況の節にも無い" check "$owner"
 fresh; edit "$owner" 's/^列挙：取り消す人 = 本人 \| 本人ではない/列挙：取り消す人 = 本人 | 本人/m'; rejects "重なる列挙の値を拒否" "列挙の値に空か重なりがある" check "$owner"
 
 # 反例: BDD
@@ -129,7 +136,7 @@ fresh; edit "$owner" 's/Rule: 本人だけが取り消す/Rule: 取り消す日/
 fresh; edit "$user" 's/Rule: 予約した本人だけが入る/Rule: 本人ではない/'; rejects "どの項目にも無い Rule を拒否" "制約にも前提にも状況にも無い" check "$user"
 
 # 反例: 資料の組
-fresh; edit "$user" 's/^### 予約した本人だけが入る$/### 一部屋一日一件/m; s/予約した本人だけが入る/一部屋一日一件/g'; rejects "二つの資料が定義する同じ制約を拒否" "も制約として定義している" check-set "$owner" "$user"
+fresh; edit "$user" 's/^### \[INV-01\] 予約した本人だけが入る$/### [INV-01] 一部屋一日一件/m; s/予約した本人だけが入る/一部屋一日一件/g'; rejects "二つの資料が定義する同じ制約を拒否" "も制約として定義している" check-set "$owner" "$user"
 fresh; edit "$user" 's/^### 入室する日$/### 予約している/m; s/入室する日/予約している/g'; rejects "ほかの資料の状況と同じ名前の計算を拒否" "も状況として定義している" check-set "$owner" "$user"
 
 # 引数
