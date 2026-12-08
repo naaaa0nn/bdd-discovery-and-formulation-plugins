@@ -19,9 +19,9 @@ Codexの`plugin-creator` validatorはPyYAMLを含む隔離環境で`bash scripts
 
 skill が要件だけから正しい資料を作れるかは、repository の root の `evals/` の下のケースで確かめる。evals を package の外に置くのは、導入先へ要件の写しや較正の資料を配らないためである。一つのケースは、一つのお題の一つの業務の一つの資料である。実行は `claude plugin eval` が受け持ち、資料の出来の採点は、作業したエージェントとは別の Claude（採点役）が、条件ごとに判定と根拠の引用と理由を書いて受け持つ。今は、X のクローン、電子チケット、つむぎウォレット、経費精算、読書ツールの五つのお題について、業務の分け方の業務ごとに業務知識のケースを置いている。
 
-採点を plugin eval の `llm` grader に任せないのは、judge が資料一本しか読めず、PASS か FAIL の一語しか返さないからである。資料を要件や grill の記録と突き合わせる条件で、judge は判定を誤り、その理由も残らなかった。plugin eval の `graders/` には、読まずに判定できるもの（資料と記録ができたか、skill と検査の script と template と grill を使ったか）だけを置く。
+採点を plugin eval の `llm` grader に任せないのは、judge が資料一本しか読めず、PASS か FAIL の一語しか返さないからである。資料を要件や、入口が返した未決と突き合わせる条件で、judge は判定を誤り、その理由も残らなかった。plugin eval の `graders/` には、読まずに判定できるもの（資料ができたか、止まったときに未決を返したか、skill と検査の script と template を使ったか）だけを置く。
 
-置き場は次のとおりである。`evals/criteria/` には、採点役への指示 `brief.md` と、資料の種類ごとの共通の条件（今は `business-knowledge.md`）を置く。`evals/scaffold.sh` は、渡されたお題の要件と業務の分け方と、write-doc と grill の skill を作業場所へ置く。write-doc と grill は隔離環境に入らないので、兄弟 checkout `../write-doc-plugins/` と `../grill-plugins/` から写し、無ければ exit 2 で止まる。`evals/<お題>/` には、お題の要件と業務の分け方 `materials/` と、お題のどの業務にも当てる条件 `criteria.md`（あれば）を置く。`evals/<お題>/<ケース>/` には、実行の指示 `prompt.md`（frontmatter の `plugins` で、ケースから package への相対パスを指す）と `case.yaml`、共通の準備を呼ぶ `scaffold.sh`、`graders/`、ケースに固有の条件 `grading/criteria.md` を置く。お題とケースの条件は、お題の viewpoints.md のうち業務知識で確かめられる観点を、判断の型に書き直したものである。固有の条件の先頭の注記（`common`、`document`、`record`）が、共通の条件の種類と、判定する資料と作業の記録（grill の記録）のパスを決める。`when-stopped` の注記に並べた条件は、実行の担当が資料を作らずに止まったとき、報告と記録だけで判定し、点数はその条件だけで出す。止まることが正しい答えになりうるケースのためである。採点役を確かめる資料と期待する判定は `grading/calibration/` に置く。
+置き場は次のとおりである。`evals/criteria/` には、採点役への指示 `brief.md` と、資料の種類ごとの共通の条件（今は `business-knowledge.md`）を置く。`evals/scaffold.sh` は、渡されたお題の要件と業務の分け方を作業場所へ置く。入口はほかの plugin を使わないので、ほかの plugin の skill は置かない。`evals/<お題>/` には、お題の要件と業務の分け方 `materials/` と、お題のどの業務にも当てる条件 `criteria.md`（あれば）を置く。`evals/<お題>/<ケース>/` には、実行の指示 `prompt.md`（frontmatter の `plugins` で、ケースから package への相対パスを指す）と `case.yaml`、共通の準備を呼ぶ `scaffold.sh`、`graders/`、ケースに固有の条件 `grading/criteria.md` を置く。お題とケースの条件は、お題の viewpoints.md のうち業務知識で確かめられる観点を、判断の型に書き直したものである。固有の条件の先頭の注記（`common`、`document`、`record`）が、共通の条件の種類と、判定する資料と作業の記録（入口が返した未決と報告）のパスを決める。`when-stopped` の注記に並べた条件は、実行の担当が資料を作らずに止まったとき、報告と記録だけで判定し、点数はその条件だけで出す。止まることが正しい答えになりうるケースのためである。採点役を確かめる資料と期待する判定は `grading/calibration/` に置く。
 
 実行の指示では、依頼元として、業務の分け方に足りない答え（業務をまたぐ問いの答え、役割の語の持ち主など）を推奨の仮置きで進めるよう渡し、分け方の一覧に無い業務が要るときだけ skill の指示どおりに止まらせる。お題の分け方は、業務をまたぐ問いの答えを意図して持たないので、仮置きを許さないと、どの担当も書き始める前に止まる。
 
@@ -44,4 +44,4 @@ bash ../harness-tools/tools/grade-eval.sh "$(pwd)/evals/<お題>/<ケース>" /p
 
 点数には目安の帯を置く。85点以上は、下流の資料へそのまま渡せる「実用に足る」、70点以上85点未満は、減点の条件を直せば使える「手直しで使える」、70点未満は「作り直しが要る」である。帯は合否ではない。報告には、点数と一緒に、減点の大きかった条件と採点役の根拠を並べる。採点の報告は `evals/results/grading/<ケース>-<時刻>.md` に、各回の判定は同じ名前の `.vote<N>.md` に残る。多数決と点数は `../harness-tools/tools/grade-eval-score.py` が出すので、各回の結果から点数だけを出し直すときは、`python3 ../harness-tools/tools/grade-eval-score.py <結果の名前の基> 3` を使う。結果の名前の基は、`evals/results/grading/<ケース>-<時刻>` の絶対パスである。
 
-条件や採点役への指示を変えたら、`grading/calibration/` の資料に採点役をかけ、期待する判定を再現できるかを先に確かめる。較正の資料は作業場所と同じ形（`out/` と `grill-log/`）で置いてあるので、そのディレクトリを二つ目の引数に渡せばよい。実行と採点の結果は `evals/results/` に書かれ、git の管理から外してある。
+条件や採点役への指示を変えたら、`grading/calibration/` の資料に採点役をかけ、期待する判定を再現できるかを先に確かめる。較正の資料は作業場所と同じ形（成果物の `out/` と、入口が返した未決や報告）で置いてあるので、そのディレクトリを二つ目の引数に渡せばよい。実行と採点の結果は `evals/results/` に書かれ、git の管理から外してある。

@@ -63,6 +63,8 @@ fresh; edit "$owner" 's/^### 取り消した（Cancelled）$/### 予約してい
 # 反例: 守る結果の番号
 fresh; edit "$owner" 's/^### \[INV-02\] 本人だけが取り消す$/### 本人だけが取り消す/m'; rejects "番号の無い制約を拒否" "制約の見出しが" check "$owner"
 fresh; edit "$owner" 's/^### \[INV-02\] /### [INV-01] /m'; rejects "守る結果の番号の重複を拒否" "守る結果の番号が" check "$owner"
+fresh; edit "$owner" 's/^### \[INV-02\] /### [INV-001] /m'; rejects "桁の違う同じ守る結果の番号を拒否" "守る結果の番号が" check "$owner"
+fresh; edit "$owner" 's/^### \[INV-02\] /### [INV-00] /m'; rejects "INV-00 を拒否" "守る結果の番号が 0 である" check "$owner"
 fresh; edit "$owner" 's/^### \[INV-02\] /### [INV-2] /m'; rejects "2桁未満の守る結果の番号を拒否" "2桁以上の数字" check "$owner"
 fresh; edit "$owner" 's/^### 取り消す日$/### [INV-09] 取り消す日/m'; rejects "制約の節の外の守る結果の番号を拒否" "制約の節の外にある" check "$owner"
 fresh; edit "$owner" 's/^### \[INV-03\] /### [INV-07] /m'; accepts "飛び番の守る結果の番号を通す" check "$owner"
