@@ -9,7 +9,7 @@
   コードブロックの外で、`#` の見出しは表題の一つだけで、`##` の見出しは「この業務の核、前提、制約、状況、計算、行動・出来事と判断、
   まだ決まっていないこと、BDD」の八つがこの順に一度ずつあり、ほかに無い。
   前提、制約、状況、計算の `###` の名前は、この四つの節を通して一意で、「、」を含まない。状況の名前は、末尾の「（<英名>）」を外したものとする。
-  制約の `###` はすべて「### [INV-<2桁以上の数字>] <制約の名前>」の形で、番号は資料の中で一意である。制約の名前は、番号と続く空白を外したものとする。
+  制約の `###` はすべて「### [INV-<2桁以上の数字>] <制約の名前>」の形で、番号は 1 以上の整数で、整数として資料の中で一意である（INV-01 と INV-001 は同じ番号）。制約の名前は、番号と続く空白を外したものとする。
   「### [INV-」で始まる見出しは制約の節の下にだけある。
   行動・出来事と判断の `###` は行いの名前で、節の中で一意である。任意の「どの決まりによるか：」の行は行いの中に置き、
   「、」で区切った各名前は前提、制約、状況、計算のいずれかの名前である。
@@ -38,7 +38,7 @@
   check は {"status", "subject", "problems"}、check-set は {"status", "documents", "problems", "unverified"} を一行出す。
   違反があれば終了code 1、未確認だけなら 0。引数の形が違うかファイルを読めなければ {"error"} と終了code 2。
 正例: repository の scripts/fixtures/business-knowledge/ の資料の組（入室の前提が予約の資料を指す）、名前付きの行いと短い比較表を持つ資料。
-反例: scripts/test-business-knowledge.sh の、番号の無い制約・番号の重複・2桁未満の番号・制約の節の外の番号、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
+反例: scripts/test-business-knowledge.sh の、番号の無い制約・番号の重複・桁の違う同じ番号・INV-00・2桁未満の番号・制約の節の外の番号、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
   見出し行の違う表・二つ目の表・節の外の表、列数の違う行、無い状況、状況を持つ資料のいつでも、いつの欄の「—」、無い決まり、計算だけによるできない行、できない行の「—」、「、」を含む項目の名前、
   BDD の見出しの形・番号の重複・二つの When・節の外の BDD・BDD の節の BDD でない見出し、制約でも前提でも状況でもない Rule、二つの資料が定義する同じ制約、
   決定表の網羅の欠け・重なる行・空の欄・制約でも前提でもない起こらない・計算の二つ目の決定表、左辺の違う式・単位や丸めの無い式、
@@ -157,7 +157,7 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
     item_tables: list[tuple[str, str, int, list[tuple[int, str]]]] = []
     table: list[tuple[int, str]] = []
     bdd_numbers: dict[str, int] = {}
-    inv_numbers: dict[str, int] = {}
+    inv_numbers: dict[int, int] = {}
     formulas: dict[str, list[tuple[int, str]]] = {}
     marks: dict[str, set[str]] = {}
 
@@ -230,10 +230,13 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
             if not inv:
                 problems.append(Problem(f"{label}.line[{number}]", "制約の見出しが「### [INV-<2桁以上の数字>] <制約の名前>」の形ではない", "制約ごとに、資料の中で一意な守る結果の番号を付ける。発行した番号は振り直さない"))
             else:
-                if inv.group(1) in inv_numbers:
-                    problems.append(Problem(f"{label}.INV-{inv.group(1)}", f"守る結果の番号が {inv_numbers[inv.group(1)]} 行目と重複している", "守る結果の番号を資料の中で一意にする。消した制約の番号も使い回さない"))
+                value = int(inv.group(1))
+                if value == 0:
+                    problems.append(Problem(f"{label}.INV-{inv.group(1)}", "守る結果の番号が 0 である", "守る結果の番号は 1 以上にする"))
+                elif value in inv_numbers:
+                    problems.append(Problem(f"{label}.INV-{inv.group(1)}", f"守る結果の番号が {inv_numbers[value]} 行目と重複している", "守る結果の番号を資料の中で一意にする。桁が違っても同じ数は同じ番号である"))
                 else:
-                    inv_numbers[inv.group(1)] = number
+                    inv_numbers[value] = number
                 title = inv.group(2).strip()
         if section == TABLE_SECTION:
             if title in action_names:
