@@ -3,13 +3,13 @@
   "owner": {
     "name": "NaoyaNakamori"
   },
-  "description": "業務知識、コマンドデータモデル、クエリデータモデル、ユーザー目的達成BDDの四つの資料をBDD付きで作り、深めるパッケージを配布するmarketplace",
+  "description": "業務の発見と、合意した内容の資料化を支援するパッケージを配布する",
   "plugins": [
     {
       "name": "bdd-discovery-and-formulation",
       "source": "./plugins/bdd-discovery-and-formulation",
-      "description": "業務知識、コマンドデータモデル、クエリデータモデル、ユーザー目的達成BDDの四つの資料を、BDD付きで作り、深める公開入口を提供する",
-      "version": "13.0.0"
+      "description": "業務の問題を問い、合意した業務知識・業務連携・ユースケース・保存設計・クエリモデルを資料化する",
+      "version": "14.0.0"
     }
   ]
 }

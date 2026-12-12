@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# query_model.py（model-query-data が保存したクエリデータモデルに一回かける検査）を、正例・反例で確かめる。
+# query_model.py（write-query-model のクエリモデルを検査）を、正例・反例・境界例で確かめる。
 # fixture は scripts/fixtures/query-data-model/valid.md で、持ち主は scripts/fixtures/command-data-model/valid.md である。
 # 反例は一時ディレクトリへ写した fixture を一か所だけ変えて作り、合格述語は「exit 1 と決まった診断の文言」だけにする。
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-checker="$ROOT/plugins/bdd-discovery-and-formulation/skills/model-query-data/scripts/query_model.py"
+checker="$ROOT/plugins/bdd-discovery-and-formulation/skills/write-query-model/scripts/query_model.py"
 fixtures="$ROOT/scripts/fixtures"
 passed=0 failed=0
 pass() { printf 'PASS: %s\n' "$1"; passed=$((passed + 1)); }
@@ -28,6 +28,7 @@ rejects() {
 }
 edit() { perl -0pi -e "$1" "$doc"; }
 
+fresh; accepts "読み取り元が未決でも取得仕様と例は書ける" "$work/f/query-data-model/pending-source.md"
 fresh; accepts "正例" "$doc"
 fresh; edit 's/\| reservation_id \| room_code \| use_on \| status \|/| reservation_id | room_name | use_on | status |/'; rejects "持ち主の列の表に無い列を拒否" "持ち主の列の表に無い列を読んでいる" "$doc"
 fresh; edit 's/\n\| `reservations` \| \[[^\n]*//'; rejects "読むテーブルの表に無いテーブルを拒否" "読むテーブルの表に無い" "$doc"

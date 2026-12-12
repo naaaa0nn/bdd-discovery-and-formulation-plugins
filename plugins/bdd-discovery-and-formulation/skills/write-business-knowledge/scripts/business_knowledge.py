@@ -6,45 +6,45 @@
 入力: check は、判定する資料（保存した資料）のパス一本。check-set は、明示された業務知識のパスで、それぞれを check と同じく判定し、
   あわせて資料どうしを照合する。前提のリンクは、その資料のディレクトリから解決する。
 合格述語:
-  コードブロックの外で、`#` の見出しは表題の一つだけで、`##` の見出しは「この業務の核、前提、制約、状況、計算、行動・出来事と判断、
+  コードブロックの外で、`#` の見出しは表題の一つだけで、`##` の見出しは「この業務の核、前提、制約、状態と状態遷移、計算、行動・出来事と判断、
   まだ決まっていないこと、BDD」の八つがこの順に一度ずつあり、ほかに無い。
-  前提、制約、状況、計算の `###` の名前は、この四つの節を通して一意で、「、」を含まない。状況の名前は、末尾の「（<英名>）」を外したものとする。
+  「前提」「制約」「状態と状態遷移」「計算」の `###` の名前は、この四つの節を通して一意で、「、」を含まない。状態の名前は、末尾の「（<英名>）」を外したものとする。
   制約の `###` はすべて「### [INV-<2桁以上の数字>] <制約の名前>」の形で、番号は 1 以上の整数で、整数として資料の中で一意である（INV-01 と INV-001 は同じ番号）。制約の名前は、番号と続く空白を外したものとする。
   「### [INV-」で始まる見出しは制約の節の下にだけある。
   行動・出来事と判断の `###` は行いの名前で、節の中で一意である。任意の「どの決まりによるか：」の行は行いの中に置き、
-  「、」で区切った各名前は前提、制約、状況、計算のいずれかの名前である。
+  「、」で区切った各名前は前提、制約、状態、計算のいずれかの名前である。
   見出し行が「| いつ | 誰が | 何をすると | 何が起きる | どの決まりによるか |」の表は資料に高々一つで、行動・出来事と判断の節にあり、
-  その節でその他の表は行いの見出しの下に置く。五列の表の各行は五列である。いつの欄は「、」で区切った状況の名前で、状況の節に項目が無い資料だけ「いつでも」である。
-  どの決まりによるかの欄を「、」で区切った各名前は前提、制約、状況、計算のどれかの名前である。
-  何が起きるの欄が「できない。」で始まる行（できない行）には、制約、前提、状況の名前が一つ以上ある。ほかの行だけ、欄を「—」にしてよい。
+  その節でその他の表は行いの見出しの下に置く。五列の表の各行は五列である。いつの欄は「、」で区切った状態の名前で、「状態と状態遷移」の節に項目が無い資料だけ「いつでも」である。
+  どの決まりによるかの欄を「、」で区切った各名前は前提、制約、状態、計算のどれかの名前である。
+  何が起きるの欄が「できない。」で始まる行（できない行）には、制約、前提、状態の名前が一つ以上ある。ほかの行だけ、欄を「—」にしてよい。
   「### [BDD-」で始まる見出しは BDD の節の下にだけあり、BDD の節の `###` はすべて「### [BDD-<3桁以上の数字>] <業務結果>」の形で、番号は資料の中で一意である。
   gherkin ブロックの「When:」で始まる行は高々一つである。
-  gherkin ブロックの「NOTE: Rule: <名前>」の名前は、制約、前提、状況の名前のどれかである。NOTE の無い BDD が拒否かどうかは決まらないので判定しない。
+  gherkin ブロックの「NOTE: Rule: <名前>」の名前は、制約、前提、状態の名前のどれかである。NOTE の無い BDD が拒否かどうかは決まらないので判定しない。
   決定表: 制約か計算の項目の下で、見出し行の最後の列が「答え」の表を決定表とする。計算の一項目に決定表は高々一つである。各行は見出しと同じ列数で、空の欄が無い。
   条件の列ごとに、その列に現れる「どれでも」以外の値を取りうる値とし、取りうる値の組み合わせのどれにも、当てはまる行（同じ値か「どれでも」）がちょうど一つある。
   答えが「起こらない（<名前>）」の行の名前は、制約か前提の名前である。
-  列挙: 「列挙：<名前> = <値> | <値> | …」の行は計算の項目の中か状況の節にあり、名前は資料の中で一意、値は空でなく互いに異なる。
+  列挙: 「列挙：<名前> = <値> | <値> | …」の行は計算の項目の中か「状態と状態遷移」の節にあり、名前は資料の中で一意、値は空でなく互いに異なる。
   決定表の列の名前が列挙の名前なら、その列の値は列挙の値か「どれでも」で、網羅はその列では列挙の値で数える。
   計算がその項目の名前の列挙を持つなら、決定表の答えは列挙の値か「起こらない（<名前>）」で、分かれ目の答えはその列挙の値で数える。
   式: 計算の項目で「式：」で始まる行は「<その項目の名前> = <式>」の形で、その項目に「単位：」と「丸め：」で始まる行がある。
   判定の前提: 制約の項目で「判定の前提：」で始まる行の、「、」で区切った各名前は制約か前提の名前で、判定の前提をたどって同じ制約へ戻らない。
-  判断の表の網羅: 何をするとの欄は「<行い>」か「<行い>（<分かれ目>）」で、誰がと行いの組（行いの組）ごとに、状況の節のどの状況にも（状況を持たない資料はいつでもに）その行いの組の行がある。
-  同じ状況と同じ行いの組の行が二つ以上あるか分かれ目を持つときは、どの行も分かれ目を持ち、分かれ目は「<計算の名前>が<答え>」を「、」で区切ったものである。
+  判断の表の網羅: 何をするとの欄は「<行い>」か「<行い>（<分かれ目>）」で、誰がと行いの組（行いの組）ごとに、「状態と状態遷移」の節にある各状態（状態の項目が無い資料では「いつでも」）に対し、その行いの組の行がある。
+  同じ状態と同じ行いの組の行が二つ以上あるか分かれ目を持つときは、どの行も分かれ目を持ち、分かれ目は「<計算の名前>が<答え>」を「、」で区切ったものである。
   その計算は決定表を持ち、答えはその決定表の「起こらない」でない答えの一つである。分かれ目に現れない計算を「どれでも」とみなし、決定表と同じく、答えの組み合わせのどれにもちょうど一つの行が当てはまる。
   拒む理由の示し方: どの決まりによるかに制約と前提の名前を二つ以上置くできない行があれば、行動・出来事と判断の節に「拒む理由の示し方：当たったすべて」か「拒む理由の示し方：欄の順で最初の一つ」の行がある。
-  check-set では、さらに、制約、状況、計算の名前を二つの資料が定義していない（前提は持ち主の資料を指す項目なので照合しない）。
+  check-set では、さらに、制約、状態、計算の名前を二つの資料が定義していない（前提は持ち主の資料を指す項目なので照合しない）。
   前提の節にある相対リンクの先の資料が無いことは、未確認として報告し、合否に数えない。
 失敗時の診断: {"path", "detail", "howto"} のJSONを1行ずつ標準出力へ。未確認は {"unverified", "detail"} で出し、最後に
   check は {"status", "subject", "problems"}、check-set は {"status", "documents", "problems", "unverified"} を一行出す。
   違反があれば終了code 1、未確認だけなら 0。引数の形が違うかファイルを読めなければ {"error"} と終了code 2。
 正例: repository の scripts/fixtures/business-knowledge/ の資料の組（入室の前提が予約の資料を指す）、名前付きの行いと短い比較表を持つ資料。
 反例: scripts/test-business-knowledge.sh の、番号の無い制約・番号の重複・桁の違う同じ番号・INV-00・2桁未満の番号・制約の節の外の番号、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
-  見出し行の違う表・二つ目の表・節の外の表、列数の違う行、無い状況、状況を持つ資料のいつでも、いつの欄の「—」、無い決まり、計算だけによるできない行、できない行の「—」、「、」を含む項目の名前、
-  BDD の見出しの形・番号の重複・二つの When・節の外の BDD・BDD の節の BDD でない見出し、制約でも前提でも状況でもない Rule、二つの資料が定義する同じ制約、
+  見出し行の違う表・二つ目の表・節の外の表、列数の違う行、無い状態、状態を持つ資料のいつでも、いつの欄の「—」、無い決まり、計算だけによるできない行、できない行の「—」、「、」を含む項目の名前、
+  BDD の見出しの形・番号の重複・二つの When・節の外の BDD・BDD の節の BDD でない見出し、制約でも前提でも状態でもない Rule、二つの資料が定義する同じ制約、
   決定表の網羅の欠け・重なる行・空の欄・制約でも前提でもない起こらない・計算の二つ目の決定表、左辺の違う式・単位や丸めの無い式、
-  状況と行いの組の欠け・分かれ目の無い同じ組の行・計算の答えでない分かれ目・分かれ目の答えの組の欠けと重なり、示し方の無い複数の理由、無い名前や循環する判定の前提、
+  状態と行いの組の欠け・分かれ目の無い同じ組の行・計算の答えでない分かれ目・分かれ目の答えの組の欠けと重なり、示し方の無い複数の理由、無い名前や循環する判定の前提、
   列挙に無い条件の値・列挙に無い答え・列挙の値の書き忘れによる網羅の欠け・同じ名前の列挙・置き場の違う列挙。
-意味評価として残す範囲: 番号を発行した後に振り直していないか（資料一本からは決まらない）。本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
+意味評価として残す範囲: 番号を発行した後に振り直していないか（資料一本からは決まらない）。本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、状態の成立条件と遷移、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
   計算の式と境界が正しいか、列挙の無い列で入力の値が省かれていないか、図と本文が整合するか、BDD が本文を具体化し拒否の根拠を示すか。
 """
 
@@ -57,8 +57,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
-SECTIONS = ["この業務の核", "前提", "制約", "状況", "計算", "行動・出来事と判断", "まだ決まっていないこと", "BDD"]
-ITEM_SECTIONS = ["前提", "制約", "状況", "計算"]
+STATE_SECTION = "状態と状態遷移"
+SECTIONS = ["この業務の核", "前提", "制約", STATE_SECTION, "計算", "行動・出来事と判断", "まだ決まっていないこと", "BDD"]
+ITEM_SECTIONS = ["前提", "制約", STATE_SECTION, "計算"]
 TABLE_SECTION = "行動・出来事と判断"
 RULE_BASIS = "どの決まりによるか："
 TABLE_HEADERS = ["いつ", "誰が", "何をすると", "何が起きる", "どの決まりによるか"]
@@ -195,8 +196,8 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
             if enum and stripped.startswith("列挙："):
                 where = f"{label}.line[{number}]"
                 values = [value.strip() for value in enum.group(2).split("|")]
-                if not ((section == "計算" and item) or section == "状況"):
-                    problems.append(Problem(where, "列挙が計算の項目の中にも状況の節にも無い", "列挙は、それを使う計算の項目の中か、状況の節に置く"))
+                if not ((section == "計算" and item) or section == STATE_SECTION):
+                    problems.append(Problem(where, "列挙が計算の項目の中にも「状態と状態遷移」の節にも無い", "列挙は、それを使う計算の項目の中か、「状態と状態遷移」の節に置く"))
                 elif enum.group(1) in document.enums:
                     problems.append(Problem(where, f"同じ名前の列挙が二つある: {enum.group(1)}", "列挙の名前を資料の中で一意にする"))
                 elif any(not value for value in values) or len(set(values)) != len(values):
@@ -244,11 +245,11 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
             action_names.add(title)
             item = title
         if section in ITEM_SECTIONS:
-            name = ENGLISH_SUFFIX.sub("", title).strip() if section == "状況" else title
+            name = ENGLISH_SUFFIX.sub("", title).strip() if section == STATE_SECTION else title
             if "、" in name:
                 problems.append(Problem(f"{label}.{section}.{name}", "項目の名前が「、」を含む", "「、」は表の欄の区切りに使うので、名前に含めない"))
             if name in item_owner:
-                problems.append(Problem(f"{label}.{section}.{name}", f"同じ名前が{item_owner[name]}の節にもある", "前提、制約、状況、計算の項目の名前を、四つの節を通して一意にする"))
+                problems.append(Problem(f"{label}.{section}.{name}", f"同じ名前が{item_owner[name]}の節にもある", "前提、制約、状態、計算の項目の名前を、四つの節を通して一意にする"))
             else:
                 item_owner[name] = section
                 document.items[section][name] = number
@@ -266,9 +267,9 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
             if not name:
                 problems.append(Problem(f"{label}.line[{number}]", "どの決まりによるかに空の名前がある", "参照する決まりの名前を「、」で区切って書く"))
             elif name not in bases:
-                problems.append(Problem(f"{label}.line[{number}]", f"行いが参照する決まりが前提、制約、状況、計算のどれにも無い: {name}", "前提、制約、状況、計算の項目の名前をそのまま書く"))
+                problems.append(Problem(f"{label}.line[{number}]", f"行いが参照する決まりが前提、制約、状態、計算のどれにも無い: {name}", "前提、制約、状態、計算の項目の名前をそのまま書く"))
 
-    rejecting = set(document.items["制約"]) | set(document.items["前提"]) | set(document.items["状況"])
+    rejecting = set(document.items["制約"]) | set(document.items["前提"]) | set(document.items[STATE_SECTION])
     for language, body in found:
         if language != "gherkin":
             continue
@@ -277,7 +278,7 @@ def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
         for line in body:
             rule = RULE.match(line)
             if rule and rule.group(1) not in rejecting:
-                problems.append(Problem(f"{label}.Rule.{rule.group(1)}", "NOTE: Rule の名前が、制約にも前提にも状況にも無い", "拒否の BDD の Rule には、その行いを拒む根拠となる制約、前提、状況の名前をそのまま書く"))
+                problems.append(Problem(f"{label}.Rule.{rule.group(1)}", "NOTE: Rule の名前が、制約にも前提にも状態にも無い", "拒否の BDD の Rule には、その行いを拒む根拠となる制約、前提、状態の名前をそのまま書く"))
     return document
 
 
@@ -382,9 +383,9 @@ def check_items(label: str, document: Document, item_tables, formulas, marks, pr
 
 
 def check_table(label: str, document: Document, tables: list[tuple[str, str, int, list[tuple[int, str]]]], problems: list[Problem]) -> None:
-    situations = set(document.items["状況"])
+    states = set(document.items[STATE_SECTION])
     bases = set().union(*(document.items[section] for section in ITEM_SECTIONS))
-    rejecting = set(document.items["前提"]) | set(document.items["制約"]) | situations
+    rejecting = set(document.items["前提"]) | set(document.items["制約"]) | states
     decision_tables = 0
     groups: dict[tuple[str, str, str], list[tuple[int, str]]] = {}
     actions: dict[tuple[str, str], int] = {}
@@ -399,7 +400,7 @@ def check_table(label: str, document: Document, tables: list[tuple[str, str, int
         if section != TABLE_SECTION:
             problems.append(Problem(f"{label}.line[{start}]", f"判断の表が{TABLE_SECTION}の節の外にある", f"判断の表は「## {TABLE_SECTION}」の下に置く"))
         if decision_tables > 1:
-            problems.append(Problem(f"{label}.line[{start}]", "判断の表が二つ目である", "状況と行いの組み合わせは、一つの表に一行ずつ置く"))
+            problems.append(Problem(f"{label}.line[{start}]", "判断の表が二つ目である", "状態と行いの組み合わせは、一つの表に一行ずつ置く"))
         body = rows[1:]
         if body and SEPARATOR.match(body[0][1].strip()):
             body = body[1:]
@@ -409,45 +410,45 @@ def check_table(label: str, document: Document, tables: list[tuple[str, str, int
             if len(row) != len(TABLE_HEADERS):
                 problems.append(Problem(where, "列数が判断の表の見出しと一致しない", "各行を、いつ、誰が、何をすると、何が起きる、どの決まりによるかの五列にする"))
                 continue
-            situation, who, doing, happens, basis = row
+            state, who, doing, happens, basis = row
             refused = happens.startswith(REFUSED)
             action = ACTION.match(doing)
             verb, branch = (action.group(1).strip(), action.group(2).strip()) if action else (doing, "")
             actions.setdefault((who, verb), number)
-            for name in (split_names(situation) or [situation]):
+            for name in (split_names(state) or [state]):
                 groups.setdefault((name, who, verb), []).append((number, branch))
             if refused and basis != NO_RULE and sum(name in (set(document.items["前提"]) | set(document.items["制約"])) for name in split_names(basis)) >= 2:
                 multi_reason = number
-            if situation == ALWAYS:
-                if situations:
-                    problems.append(Problem(where, f"状況を持つ資料のいつの欄が「{ALWAYS}」である", "いつの欄には状況の名前を書く。対象がまだ無い在り方も状況の名前にする"))
+            if state == ALWAYS:
+                if states:
+                    problems.append(Problem(where, f"状態を持つ資料のいつの欄が「{ALWAYS}」である", "いつの欄には状態の名前を書く。対象がまだ無い場合も、該当する状態の名前を書く"))
             else:
-                for name in split_names(situation) or [situation]:
-                    if name not in situations:
-                        problems.append(Problem(where, f"いつの欄の名前が状況の節に無い: {name}", f"状況の節の名前を「、」で区切って書くか、状況を持たない業務では「{ALWAYS}」にする"))
+                for name in split_names(state) or [state]:
+                    if name not in states:
+                        problems.append(Problem(where, f"いつの欄の名前が「状態と状態遷移」の節に無い: {name}", f"「状態と状態遷移」の節の名前を「、」で区切って書くか、状態を持たない業務では「{ALWAYS}」にする"))
             if basis == NO_RULE:
                 if refused:
-                    problems.append(Problem(where, f"できない行のどの決まりによるかが「{NO_RULE}」である", "できない行には、拒む決まりになる制約、前提、状況の名前を一つ以上置く"))
+                    problems.append(Problem(where, f"できない行のどの決まりによるかが「{NO_RULE}」である", "できない行には、拒む決まりになる制約、前提、状態の名前を一つ以上置く"))
                 continue
             names = split_names(basis)
             for name in names:
                 if name not in bases:
-                    problems.append(Problem(where, f"どの決まりによるかの名前が前提、制約、状況、計算のどれにも無い: {name}", f"前提、制約、状況、計算の項目の名前を「、」で区切って書く。できない行でなく頼る決まりが無ければ「{NO_RULE}」にする"))
+                    problems.append(Problem(where, f"どの決まりによるかの名前が前提、制約、状態、計算のどれにも無い: {name}", f"前提、制約、状態、計算の項目の名前を「、」で区切って書く。できない行でなく頼る決まりが無ければ「{NO_RULE}」にする"))
             if refused and not any(name in rejecting for name in names):
-                problems.append(Problem(where, "できない行のどの決まりによるかに、制約、前提、状況の名前が無い", "できない行には、拒む決まりになる制約、前提、状況の名前を一つ以上置く"))
+                problems.append(Problem(where, "できない行のどの決まりによるかに、制約、前提、状態の名前が無い", "できない行には、拒む決まりになる制約、前提、状態の名前を一つ以上置く"))
     check_cover(label, document, groups, actions, problems)
     if multi_reason and not any(value in DECLARE_VALUES for value in document.declarations):
         problems.append(Problem(f"{label}.line[{multi_reason}]", "制約と前提を二つ以上置くできない行があるのに、拒む理由の示し方が無い", f"表の前に「{DECLARE}当たったすべて」か「{DECLARE}欄の順で最初の一つ」の行を置く"))
 
 
 def check_cover(label: str, document: Document, groups, actions, problems: list[Problem]) -> None:
-    situations = list(document.items["状況"]) or [ALWAYS]
+    states = list(document.items[STATE_SECTION]) or [ALWAYS]
     for (who, verb), number in actions.items():
-        for situation in situations:
-            if (situation, who, verb) not in groups:
-                problems.append(Problem(f"{label}.line[{number}]", f"判断の表に無い組み合わせ: {situation} × {who}が{verb}", "その状況でその行いをしたときの行を足す。受けないなら、できない行にして状況の名前を根拠に置く"))
+        for state in states:
+            if (state, who, verb) not in groups:
+                problems.append(Problem(f"{label}.line[{number}]", f"判断の表に無い組み合わせ: {state} × {who}が{verb}", "その状態でその行いをしたときの行を足す。受けないなら、できない行にして状態の名前を根拠に置く"))
     calcs = sorted(document.answers, key=len, reverse=True)
-    for (situation, who, verb), rows in groups.items():
+    for (state, who, verb), rows in groups.items():
         if len(rows) == 1 and not rows[0][1]:
             continue
         where = f"{label}.line[{rows[0][0]}]"
@@ -455,7 +456,7 @@ def check_cover(label: str, document: Document, groups, actions, problems: list[
         columns: list[str] = []
         for number, branch in rows:
             if not branch:
-                problems.append(Problem(f"{label}.line[{number}]", f"{situation} × {who}が{verb}の行が二つ以上あるのに、分かれ目が無い", "何をするとを「<行い>（<計算の名前>が<答え>）」にして、行を分けるものを書く"))
+                problems.append(Problem(f"{label}.line[{number}]", f"{state} × {who}が{verb}の行が二つ以上あるのに、分かれ目が無い", "何をするとを「<行い>（<計算の名前>が<答え>）」にして、行を分けるものを書く"))
                 parsed = []
                 break
             conditions: dict[str, str] = {}
@@ -478,9 +479,9 @@ def check_cover(label: str, document: Document, groups, actions, problems: list[
         # 取りうる値は、分かれ目に現れた値ではなく、計算の決定表の答えのすべてにする
         missing, overlapping = coverage(columns, parsed, domains)
         for combo in missing:
-            problems.append(Problem(where, f"{situation} × {who}が{verb}で、当てはまる行が無い分かれ目: {show(combo)}", "その答えの行を足す"))
+            problems.append(Problem(where, f"{state} × {who}が{verb}で、当てはまる行が無い分かれ目: {show(combo)}", "その答えの行を足す"))
         for combo, hits in overlapping:
-            problems.append(Problem(where, f"{situation} × {who}が{verb}で、二つ以上の行が当てはまる分かれ目: {show(combo)}（{'、'.join(map(str, hits))}行目）", "分かれ目を分け、どの答えの組にも行がちょうど一つ当てはまるようにする"))
+            problems.append(Problem(where, f"{state} × {who}が{verb}で、二つ以上の行が当てはまる分かれ目: {show(combo)}（{'、'.join(map(str, hits))}行目）", "分かれ目を分け、どの答えの組にも行がちょうど一つ当てはまるようにする"))
 
 
 
@@ -519,9 +520,9 @@ def main() -> int:
     unverified: list[dict] = []
     if command == "check-set":
         for index, document in enumerate(documents):
-            defined = {name: section for section in ("制約", "状況", "計算") for name in document.items[section]}
+            defined = {name: section for section in ("制約", STATE_SECTION, "計算") for name in document.items[section]}
             for earlier in documents[:index]:
-                for section in ("制約", "状況", "計算"):
+                for section in ("制約", STATE_SECTION, "計算"):
                     for name in earlier.items[section]:
                         if name in defined:
                             problems.append(Problem(f"{document.path}.{defined[name]}.{name}", f"同じ名前を{earlier.path}も{section}として定義している", "決まりと名前は持ち主の資料一か所だけで定義し、ほかの資料は前提として名前と持ち主へのリンクで指す"))

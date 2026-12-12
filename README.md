@@ -1,92 +1,56 @@
 # BDD Discovery and Formulation
 
-業務の決まり、書き込みで残す事実、読み取りの実現、ユーザーの目的達成の四つを、業務の言葉とBDDの具体例で書いた資料にするmarketplaceである。Claude CodeとCodexの両方で使える。資料を見た業務の人と開発者が、同じ例から同じ結論を出せるようにすることが目的で、実装方法やテストコードを先に決めるためのものではない。
+業務で守りたい結果を問い、合意した内容を具体例（BDD）で確かめられる形にする、Claude Code と Codex 向けのパッケージです。発見は `discover`、定式化は書きたい資料に対応する五つの入口から始められます。
 
-## 資料の種類ごとに入口が一つある
+## 六つの入口
 
-公開入口は四つで、どれも資料の種類に対応する。新しく作るときも、既存の資料へ反例を当てて深めるときも、同じ入口を使う。違いは、入口がどの論点を立てるかだけである。答えで結論が変わる論点は、入口が利用者に直接問わず、選択肢と推奨を添えた未決として返す。
+| 入口 | 独立して頼める仕事 | 答えが得られること |
+| --- | --- | --- |
+| `discover` | 自然な問答で問題を掘り下げ、設計案を具体例と反例で確かめる | 誰が何に困り、何を守る必要があるか。どの条件で案が変わるか |
+| `write-business-knowledge` | 業務の決まりを資料にする | 用語、制約、状態、判断、計算にどんな決まりがあるか |
+| `write-business-collaboration` | 複数の業務が協力する約束を資料にする | どの業務が何を担い、何を受け渡し、どこで結果を確かめるか |
+| `write-use-case` | 利用者が目的を達成する場面を資料にする | 誰が何を行い、どんな結果を見れば達成できたと分かるか |
+| `write-persistence` | 保存する事実と整合性を資料にする | 後も確かめる必要がある事実は何か。何を一緒に成立させるか |
+| `write-query-model` | 読み取りで答える問いとその根拠を資料にする | 何が分かる必要があり、どんな事実からその答えを得られるか |
 
-`write-business-knowledge`は、業務の決まりを業務知識の資料にする。目的と守る結果を起点に、誰が何を起こせるか、その条件、成立した結果、拒否しても残る事実を行いごとに書く。BDDは、条件によって結果が変わる境界を具体例で示す。制約の一つずつに守る結果の番号（`INV-01`）を振り、下流の資料、モデル、テストがその番号で同じ結果を指せるようにする。答えの決まったモデルの反例を受け取ったときも、この入口で業務の場面として書き込む。読み取りは書かない。業務をまたぐ決まりと名前は、その意味を決める業務の資料が持つ。
+## 発見と定式化
 
-`model-command-data`は、業務知識の「行動・出来事と判断」の結果とBDDを根拠に、作成・更新・削除で何を残すかを決め、BDDごとにテーブルのBeforeとAfterを具体的な行で示したコマンドデータモデルの資料にする。保存するのは起きた事実と、その時点で決めた値だけで、集計のような情報は持たない。Outboxで分けた技術処理もここに書く。
+発見では、困った具体例と条件を一つ変えた反例から、守るべき結果を確かめます。設計案は、その結果を満たすか、案を変える条件は何かで比べます。DDD などの手法や書籍は、問題を理解するために必要な箇所を参考にできます。
 
-`model-query-data`は、コマンドデータモデルのデータから業務知識の計算とユーザー目的達成の場面が求める読み取りを実現できるかを、Beforeのデータと取得結果のBDDで確かめ、クエリデータモデルの資料にする。実現できない読み取りは、コマンドデータモデルの欠けとして差し戻す。
+定式化には、会話、既存の要件、合意済みの資料など、判断の根拠をそのまま渡せます。入口はそれぞれ単独で使え、順序と中間形式は自由です。資料は型ごとの固定見出しを使い、該当する内容がない箇所と結論が未決の箇所を区別して明示します。保存先と検査の採否は利用側が決めます。業務知識は制約に守る結果の番号を付けます。答えが確定したモデルの反例も、業務の場面として業務知識に記録できます。
 
-`map-user-journey`は、1人の主たるユーザーが1つの目的を達成するまでを、ユーザーが観測できる場面の連なりとしてユーザー目的達成BDD資料にする。
+## 決まりの持ち主
 
-```text
-既存の用語集と要件資料を根拠に、予約取消の業務知識をBDD付きで整理して。
-既存の予約取消の業務知識を、締切時刻ちょうどと二重取消で深掘りして。
-注文確定・取消・返金の業務知識から、コマンドデータモデルを作って。
-注文の一覧のクエリが、注文のコマンドデータモデルで実現できるか確かめて。
-初回訪問者が商品を比較し、購入し、受取を確認するまでをユーザー目的達成BDDにして。
-```
+決まりは、その意味や成否を決める当事者の資料が一か所で定義します。たとえば、取消期限は予約の業務知識が定義し、予約と空き枠管理の受け渡しは業務連携に書きます。利用場面、保存、読み取りで同じ決まりが必要なら、その定義を参照します。
 
-資料の節構成と記法は、各入口の`assets/templates/`にあるテンプレート（`business-knowledge`、`command-data-model`、`query-data-model`、`user-journey-bdd`）が持ち、判断の違いを見せる見本は`assets/examples/`にある。入口はテンプレートに従って資料を自分で書いて保存する。どの入口も、止まるか進むかは各入口の`SKILL.md`の「停止条件」の節に従う。RDB物理設計は、このpackageの範囲の外である。
+資料を組み合わせると、業務で約束した結果を利用者が確かめられない、引き渡すはずの事実が次の業務に届かない、読み取りの答えを出すための事実が残らない、といったずれが見つかります。ずれを見つけたら、例と影響を添えて、定義や設計の持ち主に戻します。
 
-## インストール
+## LINE予約の受入例
 
-インストールするのは`bdd-discovery-and-formulation@bdd-discovery-and-formulation`です。ほかのpluginは要りません。
+各行は、依頼文と手元の事実だけを渡して試せます。未提示の決まりには、答えによって結果が変わる条件を明示します。
 
-### Codex
+| 単独の依頼 | 期待する結果 |
+| --- | --- |
+| `discover` で「来店できない人が LINE から予約を取り消せるようにしたい」と相談する | 店と客が困る場面を聞き、締切ちょうどなど結果が分かれる例で設計案を確かめる |
+| `write-business-knowledge` で「締切時刻より前だけ、予約した本人が取り消せる」という合意を資料にする | 期限前の本人は成立し、締切ちょうどと他人は拒否される。空いた枠の再公開時期は未決と分かる |
+| `write-business-collaboration` で「取消成立後、空き枠管理がその枠を再公開できる」という合意を資料にする | 予約が渡す取消の事実と、空き枠管理が引き受ける再公開の判断が分かる |
+| `write-use-case` で「客が LINE で取消の成否を確認する」場面を資料にする | 客の操作と、成立した場合・締切を過ぎて拒否された場合に客が見て分かる結果が対応する |
+| `write-persistence` で「取り消した事実と取消日時を後から確認したい」という合意を資料にする | 成立後に残す事実と一緒に成立させる条件が分かる |
+| `write-query-model` で「予約詳細から、取り消されたかと取消日時を知りたい」という合意を資料にする | 取消済みと未取消で返す値が例になり、答えに必要な事実が分かる |
 
-利用するCodexと同じ設定環境で実行してください。
+組み合わせの例では、予約詳細に取消日時を出す約束があり、保存の資料には取消済みかどうかしか残らないとします。読み取りを具体例で確かめると、取消日時の根拠が欠けていると分かります。日時を残す必要を保存の持ち主に戻します。また、利用場面が締切ちょうどでも取消成功としていれば、予約の業務知識に照らして成否を確認できます。
 
-```bash
-codex plugin marketplace add nakamori-naoya/bdd-discovery-and-formulation-plugins
-codex plugin add bdd-discovery-and-formulation@bdd-discovery-and-formulation
-codex plugin list
-```
+## インストールと更新
 
-一覧で導入先を確認し、新しい会話で利用してください。
+配布対象は `bdd-discovery-and-formulation@bdd-discovery-and-formulation` です。
 
-### Claude Code
+| 環境 | 初回 | 更新 |
+| --- | --- | --- |
+| Codex | `codex plugin marketplace add nakamori-naoya/bdd-discovery-and-formulation-plugins` → `codex plugin add bdd-discovery-and-formulation@bdd-discovery-and-formulation` | `codex plugin marketplace upgrade bdd-discovery-and-formulation` → `codex plugin add bdd-discovery-and-formulation@bdd-discovery-and-formulation` |
+| Claude Code | `claude plugin marketplace add nakamori-naoya/bdd-discovery-and-formulation-plugins` → `claude plugin install bdd-discovery-and-formulation@bdd-discovery-and-formulation` | `claude plugin marketplace update bdd-discovery-and-formulation` → `claude plugin update bdd-discovery-and-formulation@bdd-discovery-and-formulation` |
 
-次は自分の全プロジェクトで使う例です。このプロジェクトのチームで共有する場合は`project`、このプロジェクトで自分だけが使う場合は`local`に変更し、利用先のディレクトリで実行してください。
+初回は marketplace を追加してパッケージを導入します。更新時は marketplace の取得とパッケージの更新を順に行い、新しい会話で確認します。
 
-```bash
-CLAUDE_PLUGIN_SCOPE=user
-claude plugin marketplace add nakamori-naoya/bdd-discovery-and-formulation-plugins --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin install bdd-discovery-and-formulation@bdd-discovery-and-formulation --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin list
-```
+## リポジトリの検証
 
-一覧で導入を確認し、Claude Codeを再起動してください。すでに導入しているパッケージは、次の更新手順を使ってください。
-
-## 更新する
-
-GitHubから登録したmarketplaceを更新し、その公開パッケージを更新します。新規インストールと同じCodexの設定環境、Claude Codeの適用範囲を使ってください。
-
-### Codex
-
-```bash
-codex plugin marketplace upgrade bdd-discovery-and-formulation
-codex plugin add bdd-discovery-and-formulation@bdd-discovery-and-formulation
-codex plugin list
-```
-
-更新後は新しい会話で確認してください。ローカルのパスからmarketplaceを登録した場合は、Git版の更新コマンドではなく、その登録先のソースを更新してから追加し直します。
-
-### Claude Code
-
-```bash
-# インストール時に合わせてuser / project / localを選ぶ
-CLAUDE_PLUGIN_SCOPE=user
-claude plugin marketplace update bdd-discovery-and-formulation
-claude plugin update bdd-discovery-and-formulation@bdd-discovery-and-formulation --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin list
-```
-
-更新後はClaude Codeを再起動してください。外部の依存パッケージも使っている場合は、それぞれのREADMEの更新手順を実行してください。
-
-marketplaceの取得と、インストール済みパッケージの更新は分けて確認します。同じバージョンとして公開された変更は、更新コマンドだけでは反映されない場合があります。「最新」と表示された場合は公開バージョンを確認し、キャッシュ内のファイルを直接編集しないでください。
-
-コマンドは2026-09-06時点のCLIヘルプと、[Codexのmarketplace管理](https://developers.openai.com/plugins/build/plugins)、[Claude Codeの更新仕様](https://code.claude.com/docs/en/plugins-reference#plugin-update)を確認しています。
-
-## 検証
-
-```bash
-bash scripts/validate.sh
-```
-
-package の配置とmanifestは、兄弟checkout`../harness-tools/`の保守toolが検査する。このrepositoryに固有の検査は、入口が保存した資料に一回かける三つの検査スクリプト（`business_knowledge.py`、`immutable_model.py`、`query_model.py`）の正例・反例・境界例（`scripts/test-business-knowledge.sh`、`scripts/test-immutable-model.sh`、`scripts/test-query-model.sh`）である。検査が通っても、資料の業務上の正しさは保証されないので、資料を読んで判断する。
+配布設定と同梱の検査スクリプトは、[検証手順](VALIDATION.md) に従って確認できます。
