@@ -2,12 +2,14 @@
 """業務知識の資料（business-knowledge）が、目印の形に合うかを検査する。
 
 基準資料: この入口の assets/templates/business-knowledge.md の「検査が読む目印」と、references/judgment.md の
-  「業務をまたぐ決まりと名前は、一か所だけが持つ」。`###` の項目の名前と表のセルの名前は照合するが、本文の文言は読まない。
+  「業務をまたぐ決まりと名前は、一か所だけが持つ」。`###` の項目の名前と表のセルの名前を照合する。
 入力: check は、判定する資料（保存した資料）のパス一本。check-set は、明示された業務知識のパスで、それぞれを check と同じく判定し、
   あわせて資料どうしを照合する。前提のリンクは、その資料のディレクトリから解決する。
 合格述語:
   コードブロックの外で、`#` の見出しは表題の一つだけで、`##` の見出しは「この業務の核、前提、制約、状態と状態遷移、計算、行動・出来事と判断、
   まだ決まっていないこと、BDD」の八つがこの順に一度ずつあり、ほかに無い。
+  表題と最初の節の間の最初の本文段落は `**この業務の目的**` で始まり、同じ段落に本文がある。HTML コメントは本文に数えない。
+  「この業務の核」の `###` は「当事者と役割、記憶する事実、時間に関する決まり」の三つがこの順にあり、それぞれ本文を持つ。
   「前提」「制約」「状態と状態遷移」「計算」の `###` の名前は、この四つの節を通して一意で、「、」を含まない。状態の名前は、末尾の「（<英名>）」を外したものとする。
   制約の `###` はすべて「### [INV-<2桁以上の数字>] <制約の名前>」の形で、番号は 1 以上の整数で、整数として資料の中で一意である（INV-01 と INV-001 は同じ番号）。制約の名前は、番号と続く空白を外したものとする。
   「### [INV-」で始まる見出しは制約の節の下にだけある。
@@ -38,13 +40,13 @@
   check は {"status", "subject", "problems"}、check-set は {"status", "documents", "problems", "unverified"} を一行出す。
   違反があれば終了code 1、未確認だけなら 0。引数の形が違うかファイルを読めなければ {"error"} と終了code 2。
 正例: repository の scripts/fixtures/business-knowledge/ の資料の組（入室の前提が予約の資料を指す）、名前付きの行いと短い比較表を持つ資料。
-反例: scripts/test-business-knowledge.sh の、番号の無い制約・番号の重複・桁の違う同じ番号・INV-00・2桁未満の番号・制約の節の外の番号、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
+反例: scripts/test-business-knowledge.sh の、目的の欠落・空欄・コメントやコードブロックにだけある目的・後段にだけある目的、核の見出しや本文の欠落、番号の無い制約・番号の重複・桁の違う同じ番号・INV-00・2桁未満の番号・制約の節の外の番号、同じ名前の行い、行いの外にある決まりの参照、存在しない決まりを指す行い、節の欠け・順の入れ替え・余分な節・二つ目の表題、四つの節をまたぐ同じ名前、
   見出し行の違う表・二つ目の表・節の外の表、列数の違う行、無い状態、状態を持つ資料のいつでも、いつの欄の「—」、無い決まり、計算だけによるできない行、できない行の「—」、「、」を含む項目の名前、
   BDD の見出しの形・番号の重複・二つの When・節の外の BDD・BDD の節の BDD でない見出し、制約でも前提でも状態でもない Rule、二つの資料が定義する同じ制約、
   決定表の網羅の欠け・重なる行・空の欄・制約でも前提でもない起こらない・計算の二つ目の決定表、左辺の違う式・単位や丸めの無い式、
   状態と行いの組の欠け・分かれ目の無い同じ組の行・計算の答えでない分かれ目・分かれ目の答えの組の欠けと重なり、示し方の無い複数の理由、無い名前や循環する判定の前提、
   列挙に無い条件の値・列挙に無い答え・列挙の値の書き忘れによる網羅の欠け・同じ名前の列挙・置き場の違う列挙。
-意味評価として残す範囲: 番号を発行した後に振り直していないか（資料一本からは決まらない）。本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、状態の成立条件と遷移、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
+意味評価として残す範囲: 目的が当事者とその目標、業務が約束する結果と崩れたときの影響を根拠に沿って示すか。番号を発行した後に振り直していないか（資料一本からは決まらない）。本文で述べる業務の制約、誰が何を起こせるか、成立・拒否の条件、状態の成立条件と遷移、成立後と拒否時の事実、自由文や比較表の分岐が根拠を尽くすか。
   計算の式と境界が正しいか、列挙の無い列で入力の値が省かれていないか、図と本文が整合するか、BDD が本文を具体化し拒否の根拠を示すか。
 """
 
@@ -57,8 +59,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
+PURPOSE = "**この業務の目的**"
+HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+BLOCK_START = re.compile(r" {0,3}(?:#{1,6}(?:\s|$)|>|`{3,}|~{3,}|<[/!?a-zA-Z]|(?:[-+*]|\d+[.)])\s|(?:[-*_]\s*){3,}$)")
+CORE_SECTION = "この業務の核"
+CORE_TOPICS = ["当事者と役割", "記憶する事実", "時間に関する決まり"]
 STATE_SECTION = "状態と状態遷移"
-SECTIONS = ["この業務の核", "前提", "制約", STATE_SECTION, "計算", "行動・出来事と判断", "まだ決まっていないこと", "BDD"]
+SECTIONS = [CORE_SECTION, "前提", "制約", STATE_SECTION, "計算", "行動・出来事と判断", "まだ決まっていないこと", "BDD"]
 ITEM_SECTIONS = ["前提", "制約", STATE_SECTION, "計算"]
 TABLE_SECTION = "行動・出来事と判断"
 RULE_BASIS = "どの決まりによるか："
@@ -137,15 +144,49 @@ def outside_fences(lines: list[str]) -> tuple[list[tuple[int, str]], list[tuple[
     return prose, found
 
 
+def has_opening_purpose(lines: list[str]) -> bool:
+    """表題と最初の節の間にある目的段落の形を確認する。"""
+    opening = HTML_COMMENT.sub(lambda match: "\n" * match[0].count("\n"), "\n".join(lines))
+    opening = re.sub(r"\A(?:[^\S\n]*\n)*", "", opening)
+    first, _, continuation = opening.partition("\n")
+    if not first.startswith(PURPOSE):
+        return False
+    if first[len(PURPOSE):].strip():
+        return True
+    next_line = continuation.partition("\n")[0]
+    return bool(next_line.strip() and not BLOCK_START.match(next_line))
+
+
+def check_core(label: str, lines: list[str], problems: list[Problem]) -> None:
+    core = HTML_COMMENT.sub(lambda match: "\n" * match[0].count("\n"), "\n".join(lines))
+    prose, _ = outside_fences(core.splitlines())
+    topics = [(number, m.group(2)) for number, line in prose if (m := HEADING.match(line)) and len(m.group(1)) == 3]
+    if [name for _, name in topics] != CORE_TOPICS:
+        problems.append(Problem(f"{label}.core", "「この業務の核」の見出しが指定の三つではない", f"`###` で「{'、'.join(CORE_TOPICS)}」をこの順に置く"))
+    boundaries = [number for number, _ in topics[1:]] + [len(lines) + 1]
+    for (start, name), end in zip(topics, boundaries):
+        if not any(start < number < end and line.strip() and not HEADING.match(line) for number, line in prose):
+            problems.append(Problem(f"{label}.core", f"「{name}」の本文がない", "本文を書き、該当しなければその旨、未決なら該当する論点を示す"))
+
+
 def check_document(path: Path, text: str, problems: list[Problem]) -> Document:
     label = str(path)
     document = Document(path)
-    prose, found = outside_fences(text.splitlines())
+    lines = text.splitlines()
+    prose, found = outside_fences(lines)
 
     titles = [number for number, line in prose if (m := HEADING.match(line)) and len(m.group(1)) == 1]
     if len(titles) != 1:
         problems.append(Problem(f"{label}.title", f"`#` の見出しが{len(titles)}個ある", "`#` は資料の表題として一つだけ置く"))
-    found_sections = [m.group(2) for _, line in prose if (m := HEADING.match(line)) and len(m.group(1)) == 2]
+    sections = [(number, m.group(2)) for number, line in prose if (m := HEADING.match(line)) and len(m.group(1)) == 2]
+    if len(titles) == 1:
+        first_section = sections[0][0] - 1 if sections else len(lines)
+        if not has_opening_purpose(lines[titles[0]:first_section]):
+            problems.append(Problem(f"{label}.purpose", "冒頭に目的の本文がない", f"表題の後の最初の本文段落を `{PURPOSE}` で始め、その段落に目的を書く"))
+    if sections and sections[0][1] == CORE_SECTION:
+        next_section = sections[1][0] - 1 if len(sections) > 1 else len(lines)
+        check_core(label, lines[sections[0][0]:next_section], problems)
+    found_sections = [name for _, name in sections]
     if found_sections != SECTIONS:
         problems.append(Problem(f"{label}.sections", f"`##` の見出しが「{'、'.join(SECTIONS)}」の順の八つではない: {'、'.join(found_sections) or 'なし'}", "`##` を八つの名前でこの順に置き、中身が無い節も消さず無いことを一文で書く"))
 

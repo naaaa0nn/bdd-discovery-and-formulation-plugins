@@ -52,6 +52,28 @@ fresh; edit "$user" 's#\.\./予約/business-knowledge\.md#../無い/business-kno
 fresh; edit "$owner" 's/^## 前提\n\n### 利用者$/## 前提\n\n### 予約/m; s/利用者、一部屋一日一件/予約、一部屋一日一件/'; accepts "前提の同じ名前は二つの資料の照合に数えない" check-set "$owner" "$user"
 fresh; accepts "check は前提のリンク先を照合しない" check "$user"
 
+# 正例と反例: 表題の直後の目的段落
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*) /<!-- 編集のメモ\n二行目 -->\n\n$1は、/m'; accepts "コメントの後に助詞を続けて書いた目的を通す" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*) /$1\n/m'; accepts "同じ段落の次の行に本文を書いた目的を通す" check "$owner"
+fresh; edit "$owner" 's/^\*\*この業務の目的\*\* //m'; rejects "目的のラベルがない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^\*\*この業務の目的\*\*[^\n]*\n\n//m'; rejects "目的段落がない資料を拒否" "冒頭に目的の本文がない" check-set "$owner" "$user"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*)[^\n]*$/$1   /m'; rejects "目的にラベルしかない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*[^\n]*)$/<!--\n$1\n-->/m'; rejects "目的がコメントにしかない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*)([^\n]*)$/$1 <!-- $2 -->/m'; rejects "目的の本文がコメントにしかない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*[^\n]*)$/```markdown\n$1\n```/m'; rejects "目的がコードブロックにしかない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*[^\n]*)$/    $1/m'; rejects "目的が字下げコードにしかない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*)([^\n]*)$/$1\n```markdown\n$2\n```/m'; rejects "目的の本文がコードブロックにしかない資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*[^\n]*)$/この資料は予約を扱う。\n\n$1/m'; rejects "二つ目の段落にだけ目的がある資料を拒否" "冒頭に目的の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(\*\*この業務の目的\*\*[^\n]*)\n\n(## この業務の核)/$2\n\n$1/m'; rejects "最初の節より後にだけ目的がある資料を拒否" "冒頭に目的の本文がない" check "$owner"
+
+# 正例と反例: この業務の核
+fresh; edit "$owner" 's/^(### 記憶する事実\n\n)[^\n]+/$1該当なし。/m'; accepts "該当なしを明示した核の項目を通す" check "$owner"
+fresh; edit "$owner" 's/^(### 時間に関する決まり\n\n)[^\n]+/$1「まだ決まっていないこと」の時刻の論点を参照。/m'; accepts "未決を明示した核の項目を通す" check "$owner"
+fresh; edit "$owner" 's/^### 当事者と役割\n\n//m'; rejects "核の固定見出しの欠けを拒否" "見出しが指定の三つではない" check "$owner"
+fresh; edit "$owner" 's/^(### 記憶する事実\n\n)[^\n]+/$1/m'; rejects "核の固定見出しの空欄を拒否" "「記憶する事実」の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(### 時間に関する決まり\n\n)([^\n]+)/$1<!-- $2 -->/m'; rejects "コメントだけの核の項目を拒否" "「時間に関する決まり」の本文がない" check "$owner"
+fresh; edit "$owner" 's/^(### 当事者と役割\n\n)([^\n]+)/$1```markdown\n$2\n```/m'; rejects "コードブロックだけの核の項目を拒否" "「当事者と役割」の本文がない" check "$owner"
+
 # 反例: 見出しの骨組み
 fresh; edit "$owner" 's/^## 計算\n\n### 取り消す日\n\n[^\n]*\n\n//m; s/、取り消す日//g'; rejects "節の欠けを拒否" "の順の八つではない" check "$owner"
 fresh; edit "$owner" 's/^## 制約$/## 前提の二/m; s/^## 前提$/## 制約/m; s/^## 前提の二$/## 前提/m'; rejects "節の順の入れ替えを拒否" "の順の八つではない" check "$owner"
