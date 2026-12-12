@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# immutable_model.py（model-command-data が保存したコマンドデータモデルに一回かける検査）を、正例・反例・境界例で確かめる。
+# immutable_model.py（write-persistence の保存設計を検査）を、正例・反例・境界例で確かめる。
 # fixture は scripts/fixtures/command-data-model/ にあり、反例は一時ディレクトリへ写した fixture を一か所だけ変えて作る。
 # 反例の合格述語は「検査が違反として exit 1 を返し、診断に決まった文言が出る」だけにする。exit 2（入力を読めない）を拒否と誤認しない。
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-checker="$ROOT/plugins/bdd-discovery-and-formulation/skills/model-command-data/scripts/immutable_model.py"
+checker="$ROOT/plugins/bdd-discovery-and-formulation/skills/write-persistence/scripts/immutable_model.py"
 fixtures="$ROOT/scripts/fixtures/command-data-model"
 passed=0 failed=0
 pass() { printf 'PASS: %s\n' "$1"; passed=$((passed + 1)); }
@@ -33,6 +33,8 @@ edit() { perl -0pi -e "$1" "$work/m/valid.md"; }
 
 fresh; accepts "構造の正例" "$work/m/valid.md"
 fresh; accepts "技術処理単独の資料は業務知識BDD対応表を要しない" "$work/m/technical-only.md"
+fresh; edit 's/^<!-- 保存規約: 基底イベント -->\n//m; s/reservation_base_events/reservation_history/g; s/`occurred_at`/`effective_at`/g; s/(\| `effective_at` \| timestamptz \|  \| 起きた時点 \|)/$1\n| `recorded_at` | timestamptz |  | 記録した時点 |/'; accepts "規約を選ばない資料は独自の表名と二時点を使える" "$work/m/valid.md"
+edit 's/\| 保存表現 \|/| 保存の形 |/'; rejects "規約を選ばない資料も分類表の形を検査する" "分類表が0個ある" "$work/m/valid.md"
 fresh; edit 's/\| 業務知識のBDD \| この資料のBDD \|/| 業務知識 | この資料 |/'; rejects "業務の資料はBDD対応表を要する" "業務の資料にBDD対応表が無い" "$work/m/valid.md"
 fresh; accepts "持ち主を参照する資料との組の正例" "$work/m/valid.md" "$work/m/reader.md"
 fresh; accepts "条件付きNULL・状態・削除フラグを含むだけでは拒まない" "$work/m/conditional-null.md"

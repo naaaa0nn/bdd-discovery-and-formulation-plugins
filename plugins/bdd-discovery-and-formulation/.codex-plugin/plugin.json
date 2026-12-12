@@ -1,15 +1,17 @@
 {
   "name": "bdd-discovery-and-formulation",
-  "version": "13.0.0",
-  "description": "業務知識、コマンドデータモデル、クエリデータモデル、ユーザー目的達成BDDの四つの資料を、BDD付きで作り、深める公開入口を提供する",
+  "version": "14.0.0",
+  "description": "業務の問題を問い、合意した業務知識・業務連携・ユースケース・保存設計・クエリモデルを資料化する",
   "author": {
     "name": "NaoyaNakamori"
   },
   "skills": [
+    "./skills/discover",
     "./skills/write-business-knowledge",
-    "./skills/model-command-data",
-    "./skills/model-query-data",
-    "./skills/map-user-journey"
+    "./skills/write-business-collaboration",
+    "./skills/write-use-case",
+    "./skills/write-persistence",
+    "./skills/write-query-model"
   ],
   "metadata": {
     "harness": {
