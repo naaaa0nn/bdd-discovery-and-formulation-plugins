@@ -25,8 +25,9 @@
   基底イベント規約を宣言した資料では、同じ基底イベントに結ばれた業務リソースと詳細イベントに、キーでない同名の列があれば警告を出す。
   残りの引数の資料そのものの違反は判定しない。
   分類表で性質「業務」のテーブルがあれば対応の表は一つ、全テーブルが技術なら任意。
-  対応の表を置いた場合、その見出し行が「業務知識のBDD | この資料のBDD」で、各行の左は BDD-<番号>（重複なし）、右は BDD-<番号> を「、」で
-  区切ったもの・対象外・クエリデータモデル のどれかで、右に書いた BDD はこの資料の「### [BDD-<番号>]」の見出しにある。
+  対応の表を置いた場合、その見出し行が「業務知識のBDD | この資料のBDD」で、各行の左は 業務シナリオ<正整数> または BDD-<3桁以上の数字>。
+  業務シナリオは先頭のゼロを除いた番号で、BDD は識別子で重複を調べる。右は BDD-<番号> を「、」で区切ったもの・対象外・クエリデータモデル
+  のどれかで、右に書いた BDD はこの資料の「### [BDD-<番号>]」の見出しにある。
   いずれも宣言（表の値、テーブルと列の名前）から一意に決まることだけを見る。列の名前の語尾（_at など）から、
   その列が時点かどうかは判定しない。列の型は製品の型を物理設計が決めるので、判定しない。
 失敗時の診断: {"path", "detail", "howto"} のJSONを1行ずつ標準出力へ。未確認は {"unverified", "detail"}、警告は {"warning", "detail", "howto"} で出し、最後に
@@ -36,12 +37,13 @@
   occurred_at の無い技術イベント、occurred_at を持つ詳細イベント、version の無い基底イベント、
   リソースと結ばれていない基底イベント、持ち主の資料があるのに残った未定、未定の参照を載せた関係の表、列の表の無いテーブル、
   定義の見出しの外の列の表、分類の表が無いか二つある資料、持ち主の列の表に無い読む列、残りの引数の資料も同じテーブルを分類する組、
-  許されない対応の欄、この資料に無い BDD を指す対応、Mermaid のブロック、実在しない図の参照。
+  許されない対応の欄、先頭のゼロの個数だけが違う業務シナリオの重複、この資料に無い BDD を指す対応、Mermaid のブロック、実在しない図の参照。
 境界例: 見出しに結論を入れた資料や、見出しの名前を変えた資料は通る。持ち主の資料がまだ無い参照は未確認として通る。状態・完了日時・削除フラグ・条件付きNULLを含むだけでは拒まない。
   名前が _at で終わる列（詳細イベントの cancelled_at、基底イベントの recorded_at など）も、名前だけでは拒まない。
 意味評価として残す範囲: 列が事実か業務が与えた値か後から導けない技術上の判断か加工した情報か、発生時点と記録時点の区別が復元に十分か、
-  status と current_version が必要か、持つなら本当に状態と版を表すか、保存の単位と保存表現の選択、どの業務がテーブルを書くべきか、
-  技術処理にどの出来事が要るか、図の中身が列の表と関係の表に食い違わないか、資料間の意味の整合。
+  status と current_version が必要か、持つなら本当に状態とバージョンを表すか、保存の単位と保存表現の選択、どの業務がテーブルを書くべきか、
+  技術処理にどの出来事が要るか、図の中身が列の表と関係の表に食い違わないか、資料間の意味の整合。対応の表で指した
+  業務知識側の番号が実在するか、業務シナリオと BDD の識別子が同じ場面を指すかは、この検査では照合しない。
 """
 
 from __future__ import annotations
@@ -303,7 +305,7 @@ def check_model(label: str, model: Model, problems: list[Problem], *, base_event
         is_business_base = row["系列"] == "イベント系" and row["性質"] == "業務" and name.endswith("_base_events")
         if is_business_base:
             if "version" not in column_names:
-                problems.append(Problem(f"{prefix}.version", "基底イベントに適用後の版 version が無い", "基底イベントに、そのイベントを適用した後の版を version として置く"))
+                problems.append(Problem(f"{prefix}.version", "基底イベントに適用後のバージョン version が無い", "基底イベントに、そのイベントを適用した後のバージョンを version として置く"))
             resources = sorted(r for r in related.get(name, set()) if classification.get(r, {}).get("系列") == "リソース系" and classification.get(r, {}).get("性質") == "業務")
             if not resources:
                 problems.append(Problem(f"{prefix}.resource", "基底イベントが関係の行でリソース系・業務のテーブルと結ばれていない", "関係の表に、関係元をリソース、関係先を <対象>_base_events とする行を置く"))
@@ -326,6 +328,7 @@ def check_model(label: str, model: Model, problems: list[Problem], *, base_event
 
 MAPPING_HEADERS = ["業務知識のBDD", "この資料のBDD"]
 BDD_ID = re.compile(r"^BDD-\d{3,}$")
+BUSINESS_SCENARIO = re.compile(r"業務シナリオ0*([1-9][0-9]*)")
 BDD_LIST = re.compile(r"^BDD-\d{3,}(?:\s*、\s*BDD-\d{3,})*$")
 OWN_BDD = re.compile(r"^###\s+\[(BDD-\d{3,})\]\s+\S")
 
@@ -364,12 +367,17 @@ def check_mapping(label: str, prose: list[tuple[int, str]], words: set[str], pro
             break
         row = [c.strip() for c in line.strip().strip("|").split("|")]
         where = f"{label}.mapping.line[{number + 1}]"
-        if len(row) != 2 or not BDD_ID.fullmatch(row[0]):
-            problems.append(Problem(where, "対応の行が、BDD-<番号> と、この資料のBDDの欄の2列になっていない", "業務知識のBDDを一行に一つ、BDD-<番号> で書く"))
+        if len(row) != 2:
+            problems.append(Problem(where, "対応の行が2列になっていない", "業務知識の参照と、この資料のBDDの欄を置く"))
             continue
-        if row[0] in seen:
-            problems.append(Problem(where, f"業務知識の {row[0]} が二行ある", "業務知識のBDDは一行だけに置く"))
-        seen.add(row[0])
+        scenario = BUSINESS_SCENARIO.fullmatch(row[0])
+        if scenario is None and not BDD_ID.fullmatch(row[0]):
+            problems.append(Problem(where, "対応の行の業務知識の参照が許された形ではない", "業務シナリオ<正整数> か BDD-<3桁以上の数字> を書く"))
+            continue
+        source = f"業務シナリオ{scenario.group(1)}" if scenario else row[0]
+        if source in seen:
+            problems.append(Problem(where, f"業務知識の {source} が二行ある", "同じ参照は一行だけに置く"))
+        seen.add(source)
         if row[1] in words:
             continue
         if not BDD_LIST.fullmatch(row[1]):

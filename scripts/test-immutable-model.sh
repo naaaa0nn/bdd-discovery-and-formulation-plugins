@@ -31,7 +31,7 @@ rejects() {
 # edit <perl の置換>: 一時ディレクトリの valid.md を書き換える。
 edit() { perl -0pi -e "$1" "$work/m/valid.md"; }
 
-fresh; accepts "構造の正例" "$work/m/valid.md"
+fresh; accepts "左欄にBDDと業務シナリオを併記した構造の正例" "$work/m/valid.md"
 fresh; accepts "技術処理単独の資料は業務知識BDD対応表を要しない" "$work/m/technical-only.md"
 fresh; edit 's/^<!-- 保存規約: 基底イベント -->\n//m; s/reservation_base_events/reservation_history/g; s/`occurred_at`/`effective_at`/g; s/(\| `effective_at` \| timestamptz \|  \| 起きた時点 \|)/$1\n| `recorded_at` | timestamptz |  | 記録した時点 |/'; accepts "規約を選ばない資料は独自の表名と二時点を使える" "$work/m/valid.md"
 edit 's/\| 保存表現 \|/| 保存の形 |/'; rejects "規約を選ばない資料も分類表の形を検査する" "分類表が0個ある" "$work/m/valid.md"
@@ -47,12 +47,12 @@ fresh; edit 's/(\| `reason` \| text \|  \| 取消の理由 \|)/$1\n| `occurred_a
 fresh; edit 's/(\| `reason` \| text \|  \| 取消の理由 \|)/$1\n| `cancelled_at` | timestamptz |  | 取り消した時点 |/'; accepts "名前が _at で終わるだけの詳細イベントの列は拒まない" "$work/m/valid.md"
 fresh; edit 's/(\| `occurred_at` \| timestamptz \|  \| 起きた時点 \|)/$1\n| `recorded_at` | timestamptz |  | 記録した時点 |/'; accepts "名前が _at で終わるだけの基底イベントの列は拒まない" "$work/m/valid.md"
 fresh; edit 's/reservation_base_events/reservation_header/g'; rejects "_events で終わらないイベント表を拒否" "_eventsで終わらない" "$work/m/valid.md"
-fresh; edit 's/\n\| `version` \| bigint \|  \| 予約の中の順序 \|//'; rejects "version の無い基底イベントを拒否" "基底イベントに適用後の版 version が無い" "$work/m/valid.md"
-fresh; edit 's/\n\| `current_version` [^\n]*//'; accepts "導出した現在版を論理リソースに要求しない" "$work/m/valid.md"
+fresh; edit 's/\n\| `version` \| bigint \|  \| 予約の中の順序 \|//'; rejects "version の無い基底イベントを拒否" "基底イベントに適用後のバージョン version が無い" "$work/m/valid.md"
+fresh; edit 's/\n\| `current_version` [^\n]*//'; accepts "導出した現在のバージョンを論理リソースに要求しない" "$work/m/valid.md"
 fresh; edit 's/\n\| `status` \| text \|  \| いまの状態 \|//'; accepts "導出した現在状態を論理リソースに要求しない" "$work/m/valid.md"
 fresh; edit 's/\n\| `reservations` \| `reservation_base_events` [^\n]*//'; rejects "リソースと結ばれていない基底イベントを拒否" "リソース系・業務のテーブルと結ばれていない" "$work/m/valid.md"
 fresh; edit 's/\n\| イベント系 \| 技術 \| `cancel_notice_succeeded_events`[^\n]*//; s/\n### `cancel_notice_succeeded_events`.*?(?=\n## )//s'; accepts "要求と完了の形を一律に強制しない" "$work/m/valid.md"
-fresh; edit 's/\n\| `version` \| bigint \|  \| 要求の中の回収の順序 \|//'; accepts "回収の版を一律に強制しない" "$work/m/valid.md"
+fresh; edit 's/\n\| `version` \| bigint \|  \| 要求の中の回収の順序 \|//'; accepts "回収のバージョンを一律に強制しない" "$work/m/valid.md"
 fresh; edit 's/(\| `reason` \| text \|  \| 取消の理由 \|)/$1\n| `refund_due_on` | date |  | 返金の期限 |/'; accepts "詳細イベントの日付の列は拒まない" "$work/m/valid.md"
 fresh; edit 's/^## リソース系とイベント系$/## 予約は現在状態、出来事はイベント列で残す/m; s/^## 予約と出来事の関係$/## 予約と二つのイベント表/m'; accepts "見出しの文言に依らず目印で読む" "$work/m/valid.md"
 fresh; printf '\n| 系列 | 性質 | 論理テーブル | 保存表現 | 根拠 |\n|---|---|---|---|---|\n' >> "$work/m/valid.md"; rejects "分類の表が二つある資料を拒否" "分類表が2個ある" "$work/m/valid.md"
@@ -72,6 +72,10 @@ fresh; perl -0pi -e 's/(\| リソース系 \| 業務 \| `entries`[^\n]*\n)/$1| �
 rejects "残りの引数の資料も同じテーブルを分類していれば判定する資料で拒否" "同じテーブルをほかの資料も分類している" "$work/m/valid.md" "$work/m/reader.md"
 fresh; edit 's/\| BDD-001 \| 対象外 \|/| BDD-001 | 対象外（拒否） |/'; rejects "許されない対応の欄を拒否" "この資料のBDDの欄が許された形ではない" "$work/m/valid.md"
 fresh; edit 's/\| BDD-001 \| 対象外 \|/| BDD-001 | BDD-009 |/'; rejects "この資料に無い BDD を指す対応を拒否" "この資料に BDD-009 が無い" "$work/m/valid.md"
+fresh; edit 's/\| BDD-001 \| 対象外 \|/| 業務シナリオ001 | 対象外 |/'; rejects "同じ業務シナリオの桁違いによる重複を拒否" "業務知識の 業務シナリオ1 が二行ある" "$work/m/valid.md"
+fresh; edit 's/業務シナリオ1/業務シナリオ0/'; rejects "正整数でない業務シナリオを拒否" "対応の行の業務知識の参照が許された形ではない" "$work/m/valid.md"
+fresh; edit 's/\| 業務シナリオ1 \| クエリデータモデル \|/| 業務シナリオ1 | 業務シナリオ2 |/'; rejects "右欄の業務シナリオ表記を拒否" "この資料のBDDの欄が許された形ではない" "$work/m/valid.md"
+fresh; edit 's/\| 業務シナリオ1 \| クエリデータモデル \|/| 業務シナリオ1 | BDD-101 |/; s/\z/\n### [BDD-101] 確定した事実が残る\n/'; accepts "右欄は自資料にある BDD を参照できる" "$work/m/valid.md"
 fresh; perl -0pi -e 's/\(valid\.md\)/(missing.md)/; s/`reservation_id`、`status`/未定/; s/\n\| `reservations` \| `entries` [^\n]*//' "$work/m/reader.md"
 output=$(python3 "$checker" check "$work/m/reader.md" 2>&1); status=$?
 [ "$status" -eq 0 ] && rg -F '"unverified"' <<< "$output" >/dev/null && pass "持ち主の資料が無い間の未定の参照は未確認として通す" || fail "持ち主の資料が無い間の未定の参照（exit ${status}）"

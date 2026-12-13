@@ -31,7 +31,7 @@
 | `entry_id` | uuid | PK | 入室 |
 | `reservation_id` | uuid | FK | 予約 |
 | `status` | text |  | いまの状態 |
-| `current_version` | bigint |  | 反映済みの最後の版 |
+| `current_version` | bigint |  | 反映済みの最後のバージョン |
 
 ### `entry_base_events`（入室に起きたこと）
 
