@@ -34,7 +34,7 @@
 | `room_code` | text |  | 会議室 |
 | `use_on` | date |  | 業務が与えた値。利用日 |
 | `status` | text |  | いまの状態 |
-| `current_version` | bigint |  | 反映済みの最後の版 |
+| `current_version` | bigint |  | 反映済みの最後のバージョン |
 
 ### `reservation_base_events`（予約に起きたこと）
 
@@ -96,6 +96,6 @@
 | 業務知識のBDD | この資料のBDD |
 |---|---|
 | BDD-001 | 対象外 |
-| BDD-002 | クエリデータモデル |
+| 業務シナリオ1 | クエリデータモデル |
 
 BDD-001 は保存の前に拒まれて記録に届かない。
